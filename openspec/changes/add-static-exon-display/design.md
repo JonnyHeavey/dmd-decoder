@@ -23,18 +23,46 @@ Following the Renderer Pattern from `project.md`:
 └─────────────────────────────────────────────────────────────┘
 ```
 
+## UI Primitives: shadcn/ui
+
+This project uses **shadcn/ui** (built on Radix UI) for accessible UI primitives. Components are copied into the codebase for full ownership and customization.
+
+### Initialization
+
+Before implementing visualizer components, initialize shadcn/ui:
+
+```bash
+npx shadcn@latest init
+```
+
+This creates:
+
+- `components/ui/` - shadcn component directory
+- `lib/utils.ts` - cn() utility for className merging
+- Updates to `tailwind.config.ts` and `globals.css`
+
+### Components for This Phase
+
+No shadcn components are required for the base SVG visualization. However, the infrastructure should be in place for future phases (Input, Tabs, Card, etc.).
+
 ## Component Structure
 
 ```
 app/
-  page.tsx               # Updated to use VisualizerContainer
-  components/
-    visualizer/
-      VisualizerContainer.tsx   # Container component ('use client')
-      SvgRenderer.tsx           # Pure SVG renderer
-      Exon.tsx                  # Single exon component
-      visualizer.css            # Scoped styles (or Tailwind)
+  page.tsx                      # Updated to use VisualizerContainer
+components/
+  ui/                           # shadcn/ui primitives (auto-generated)
+    (future: button, input, card, etc.)
+  visualizer/
+    VisualizerContainer.tsx     # Container component ('use client')
+    SvgRenderer.tsx             # Pure SVG renderer
+    Exon.tsx                    # Single exon component
+lib/
+  utils.ts                      # cn() utility from shadcn
+  dmd/                          # Existing DMD engine
 ```
+
+**Note**: shadcn/ui places components in `components/ui/` at project root, not inside `app/`. Custom visualizer components follow the same pattern in `components/visualizer/`.
 
 ### Client Component Requirements
 
@@ -153,3 +181,26 @@ interface ExonProps {
 - SVG must include `aria-label` describing the visualization
 - Each exon should have a `<title>` element for screen readers
 - Color contrast must meet WCAG AA standards (white text on blue background passes)
+
+## Testing Strategy
+
+All new components must have unit tests using Vitest and React Testing Library.
+
+### 1. `SvgRenderer.test.tsx`
+
+- **Render Check**: Verifies component renders without crashing.
+- **Exon Count**: Verifies correct number of `Exon` children are rendered based on props.
+- **Snapshot**: Captures SVG structure to prevent regression.
+- **Empty State**: Verifies behavior when `exons` array is empty.
+
+### 2. `Exon.test.tsx`
+
+- **Content**: Checks that the correct exon number is displayed.
+- **Attributes**: Verifies SVG attributes (x, y, width, height, rx).
+- **Styling**: Verifies correct CSS classes/colors are applied (especially for future phase/deleted states).
+
+### 3. `VisualizerContainer.test.tsx`
+
+- **Integration**: Mocks `useDmdLogic` hook to provide controlled test data.
+- **Data Flow**: Verifies that data from hook is correctly passed to `SvgRenderer`.
+- **Loading State**: (If applicable) verifies generic loading state if data is missing.

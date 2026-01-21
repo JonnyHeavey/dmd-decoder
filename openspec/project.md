@@ -9,6 +9,7 @@
 - **Framework**: Next.js 16.1.2 (App Router)
 - **Language**: TypeScript 5
 - **UI Library**: React 19.2.3
+- **UI Primitives**: shadcn/ui (built on Radix UI)
 - **Styling**: Tailwind CSS 4 (via PostCSS)
 - **Typography**: Geist font family (Geist Sans & Geist Mono)
 - **Animation**: framer-motion _(Critical Dependency)_
@@ -17,6 +18,24 @@
 - **Gestures** _(Optional)_: @use-gesture/react (for drag interactions in Story Mode)
 - **Linting**: ESLint 9 with Next.js Core Web Vitals and TypeScript configs
 - **Package Manager**: npm
+
+### shadcn/ui Rationale
+
+**Why shadcn/ui over traditional component libraries (MUI, AntD, Chakra)?**
+
+| Requirement                   | shadcn/ui Advantage                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Ownership & Customization** | Components are copied into codebase (`components/ui/`), not imported from `node_modules`. Critical for Dual-Mode UI where Clinical and Story modes require radically different aesthetics. |
+| **Accessibility (A11y)**      | Built on Radix UI primitives with medical-grade accessibility: screen reader support, keyboard navigation, focus management—strict requirement for health-related tools.                   |
+| **Tech Stack Alignment**      | Native Tailwind CSS integration, zero runtime styling overhead, optimal Next.js performance.                                                                                               |
+| **No Framework Lock-in**      | Unlike MUI/Chakra themes, we can restyle components for "Medical Blueprint" vs "Toy Train" modes without fighting framework overrides.                                                     |
+
+**Agent Constraints:**
+
+- Initialize via: `npx shadcn@latest init`
+- Install components individually: `npx shadcn@latest add <component>`
+- Components install to: `components/ui/`
+- **Do NOT** introduce conflicting heavy libraries (Material UI, Chakra, AntD)
 
 ## Project Conventions
 

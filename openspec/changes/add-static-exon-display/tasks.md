@@ -2,46 +2,56 @@
 
 ## Task List
 
-### 1. Create component directory structure
+### 1. Initialize shadcn/ui
 
-- [ ] Create `app/components/visualizer/` directory
+- [ ] Run `npx shadcn@latest init` in project root
+- [ ] Accept defaults or configure for project (TypeScript, Tailwind, App Router)
+- [ ] Verify `components/ui/` directory is created
+- [ ] Verify `lib/utils.ts` with `cn()` utility is created
+- **Validation**: shadcn infrastructure in place, no build errors
+
+### 2. Create visualizer component directory
+
+- [ ] Create `components/visualizer/` directory (parallel to `components/ui/`)
 - **Validation**: Directory exists
 
-### 2. Implement SvgRenderer component
+### 3. Implement SvgRenderer component
 
-- [ ] Create `SvgRenderer.tsx` with props interface
+- [ ] Create `components/visualizer/SvgRenderer.tsx` with props interface
 - [ ] Render SVG container with viewBox
 - [ ] Map exons array to Exon components
 - **Validation**: Component renders without errors
 
-### 3. Implement Exon component
+### 4. Implement Exon component
 
-- [ ] Create `Exon.tsx` as a pure SVG group
+- [ ] Create `components/visualizer/Exon.tsx` as a pure SVG group
 - [ ] Render rectangle with border radius
 - [ ] Center exon number text within rectangle
 - **Validation**: Single exon renders correctly
 
-### 4. Implement VisualizerContainer
+### 5. Implement VisualizerContainer
 
-- [ ] Create `VisualizerContainer.tsx`
+- [ ] Create `components/visualizer/VisualizerContainer.tsx`
 - [ ] Add `'use client'` directive at top of file (required for React hooks)
 - [ ] Import `useDmdLogic` from `@/lib/dmd/use-dmd-logic`
+- [ ] Optionally use `cn()` from `@/lib/utils` for conditional classNames
 - [ ] Call `useDmdLogic()` hook and extract `exons`
 - [ ] Pass exons data to SvgRenderer
 - [ ] Wrap in scrollable container with `overflow-x-auto`
 - **Validation**: Container connects logic to renderer, no hydration errors
 
-### 5. Add visualizer styles
+### 6. Add visualizer styles
 
-- [ ] Define color tokens (CSS variables or Tailwind config)
-- [ ] Style scroll container
+- [ ] Define color tokens (CSS variables in globals.css or Tailwind config)
+- [ ] Style scroll container using Tailwind utilities
 - [ ] Add responsive breakpoints
-- **Validation**: Styles applied correctly
+- [ ] Ensure dark mode support via Tailwind's `dark:` variants
+- **Validation**: Styles applied correctly, dark mode works
 
-### 6. Update app/page.tsx
+### 7. Update app/page.tsx
 
 - [ ] Remove default Next.js starter content
-- [ ] Import and render VisualizerContainer
+- [ ] Import VisualizerContainer from `@/components/visualizer/VisualizerContainer`
 - [ ] Add page title (`<h1>`) and basic layout
 - [ ] Export `metadata` object with title and description for SEO:
   ```typescript
@@ -53,14 +63,26 @@
   ```
 - **Validation**: Home page shows exon visualization with proper document title
 
-### 7. Local development verification
+### 8. Implement Unit Tests
+
+- [ ] Create `components/visualizer/__tests__/Exon.test.tsx`
+- [ ] Create `components/visualizer/__tests__/SvgRenderer.test.tsx`
+- [ ] Create `components/visualizer/__tests__/VisualizerContainer.test.tsx`
+- [ ] Run `npm test` (Vitest)
+- **Validation**:
+  - `Exon` test confirms correct number text rendering
+  - `SvgRenderer` test confirms correct number of children
+  - `VisualizerContainer` test confirms data flow from mock hook
+  - all tests pass
+
+### 9. Local development verification
 
 - [ ] Run `npm run dev` to start development server
 - [ ] Open `http://localhost:3000` in browser
 - [ ] Verify no console errors or hydration warnings
 - **Validation**: App runs without runtime errors
 
-### 8. Visual verification
+### 10. Visual verification
 
 - [ ] Verify all 79 exons display
 - [ ] Verify exon numbers are readable (centered, legible)
@@ -71,8 +93,11 @@
 
 ## Dependencies
 
-- Tasks 2-4 can be developed in parallel
-- Task 5 (styles) can be developed alongside 2-4
-- Task 6 depends on Tasks 2-5
-- Task 7 depends on Task 6
-- Task 8 depends on Task 7
+- Task 1 (shadcn init) must complete first
+- Task 2 depends on Task 1
+- Tasks 3-5 can be developed in parallel after Task 2
+- Task 6 (styles) can be developed alongside 3-5
+- Task 7 depends on Tasks 3-6
+- Task 8 (tests) depends on Tasks 3-5
+- Task 9 depends on Task 7
+- Task 10 depends on Task 9
