@@ -65,9 +65,9 @@
 
 ### 8. Implement Unit Tests
 
-- [ ] Create `components/visualizer/__tests__/Exon.test.tsx`
-- [ ] Create `components/visualizer/__tests__/SvgRenderer.test.tsx`
-- [ ] Create `components/visualizer/__tests__/VisualizerContainer.test.tsx`
+- [ ] Create `components/visualizer/__tests__/Exon.spec.tsx`
+- [ ] Create `components/visualizer/__tests__/SvgRenderer.spec.tsx`
+- [ ] Create `components/visualizer/__tests__/VisualizerContainer.spec.tsx`
 - [ ] Run `npm test` (Vitest)
 - **Validation**:
   - `Exon` test confirms correct number text rendering
