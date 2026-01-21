@@ -1,14 +1,14 @@
 # Proposal: Add Static Exon Display
 
-## Summary
-
-Implement the foundational visualization layer that renders all 79 DMD gene exons as a static display. This establishes the core rendering architecture (SvgRenderer pattern) and visual design system without any interactivity.
-
-## Motivation
+## Why
 
 The DMD Engine (logic layer) is complete, but there is no UI for users to see the gene structure. This proposal creates the visual foundation that all subsequent visualization features will build upon.
 
-## Scope
+## What Changes
+
+Implement the foundational visualization layer that renders all 79 DMD gene exons as a static display. This establishes the core rendering architecture (SvgRenderer pattern) and visual design system without any interactivity.
+
+### Scope
 
 **In Scope:**
 
