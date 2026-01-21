@@ -1,0 +1,73 @@
+# Tasks: Add Animation Polish
+
+## Task List
+
+### 1. Install and configure Framer Motion
+
+- [ ] Verify framer-motion is installed (should be per project.md)
+- [ ] Import motion components in visualizer files
+- [ ] Set up LayoutGroup provider if needed
+- **Validation**: Imports work, no build errors
+
+### 2. Add exon layout animations
+
+- [ ] Wrap Exon components in motion.g
+- [ ] Add `layout` prop for automatic position animations
+- [ ] Configure spring physics (stiffness: 300, damping: 30)
+- **Validation**: Exons animate position when deleted
+
+### 3. Add deleted exon fade animation
+
+- [ ] Animate opacity and scale when `isDeleted` changes
+- [ ] Stagger exit before layout shift
+- [ ] Ensure smooth transition sequence
+- **Validation**: Deleted exons fade out before collapse
+
+### 4. Add diagnosis panel animation
+
+- [ ] Wrap DiagnosisPanel in AnimatePresence
+- [ ] Add entrance animation (fade + slide)
+- [ ] Add exit animation for when cleared
+- **Validation**: Panel animates in/out smoothly
+
+### 5. Add break site pulse animation
+
+- [ ] Add scale pulse to BreakSiteIndicator
+- [ ] Limit to 2-3 pulses (not infinite)
+- [ ] Ensure visibility after pulse completes
+- **Validation**: Break site draws attention on appearance
+
+### 6. Implement auto-scroll
+
+- [ ] Add ref to break site element
+- [ ] Use scrollIntoView on deletion apply
+- [ ] Configure smooth scrolling behavior
+- **Validation**: Viewport centers on deletion site
+
+### 7. Add reduced motion support
+
+- [ ] Use useReducedMotion hook
+- [ ] Disable or minimize animations when preferred
+- [ ] Test with "Reduce motion" system setting
+- **Validation**: Animations disabled respect preference
+
+### 8. Performance testing
+
+- [ ] Profile with Chrome DevTools Performance tab
+- [ ] Check for jank during 79-exon animations
+- [ ] Optimize if frame drops below 60fps
+- **Validation**: Smooth 60fps animations
+
+### 9. Visual polish and timing
+
+- [ ] Fine-tune animation durations and delays
+- [ ] Ensure sequence feels natural
+- [ ] Test various deletion sizes (single, small, large)
+- **Validation**: Animations feel polished and intentional
+
+## Dependencies
+
+- Task 1 is independent
+- Tasks 2-6 depend on Task 1, can be parallel
+- Task 7 should be done early
+- Tasks 8-9 depend on all above

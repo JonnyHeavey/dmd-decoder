@@ -1,0 +1,65 @@
+# Tasks: Add Diagnosis Display
+
+## Task List
+
+### 1. Create DiagnosisPanel component
+
+- [ ] Create `DiagnosisPanel.tsx` with layout
+- [ ] Display diagnosis name (Duchenne/Becker)
+- [ ] Display frame status (In-Frame/Out-of-Frame)
+- [ ] Display severity (Severe/Milder)
+- [ ] Display explanation/reason text
+- **Validation**: Component renders all fields correctly
+
+### 2. Style DiagnosisPanel
+
+- [ ] Add color scheme for Duchenne (red tones)
+- [ ] Add color scheme for Becker (green tones)
+- [ ] Style diagnosis badge/label
+- [ ] Ensure responsive layout
+- **Validation**: Visual distinction between outcomes is clear
+
+### 3. Integrate with VisualizerContainer
+
+- [ ] Pass `result` from useDmdLogic to DiagnosisPanel
+- [ ] Pass `deletion` for context
+- [ ] Position panel above or beside visualization
+- **Validation**: Diagnosis updates when deletion changes
+
+### 4. Create BreakSiteIndicator component
+
+- [ ] Create `BreakSiteIndicator.tsx` for SVG
+- [ ] Show match indicator (green) when in-frame
+- [ ] Show mismatch indicator (red) when out-of-frame
+- [ ] Position at the junction between upstream and downstream exons
+- **Validation**: Indicator appears at correct position
+
+### 5. Update SvgRenderer for break site
+
+- [ ] Calculate break site position from deletion range
+- [ ] Render BreakSiteIndicator when deletion is active
+- [ ] Ensure indicator is visible (z-index, sizing)
+- **Validation**: Break site is visually prominent
+
+### 6. Add accessibility features
+
+- [ ] Add appropriate ARIA labels
+- [ ] Ensure color is not the only indicator
+- [ ] Add focus management for screen readers
+- **Validation**: Passes basic accessibility check
+
+### 7. Verify against medical truth test cases
+
+- [ ] Test Del 45-50 → Duchenne
+- [ ] Test Del 45-47 → Becker
+- [ ] Test Del 51 → Duchenne
+- [ ] Test Del 45-51 → Becker
+- [ ] Test boundary cases (Del 1-5, Del 75-79)
+- **Validation**: All test cases display correct diagnosis
+
+## Dependencies
+
+- Task 1-2 are independent
+- Task 3 depends on Task 1
+- Task 4-5 can be done in parallel with Tasks 1-3
+- Task 6-7 depend on all above
