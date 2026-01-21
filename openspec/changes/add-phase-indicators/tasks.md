@@ -6,9 +6,9 @@
 
 - [ ] Create `PhaseEdge.tsx` component
 - [ ] Implement SVG path for Phase 0 (flat)
-- [ ] Implement SVG path for Phase 1 (chevron out)
-- [ ] Implement SVG path for Phase 2 (chevron in)
-- [ ] Support `side` prop ('left' | 'right') for mirroring
+- [ ] Implement SVG path for Phase 1 (Right-Pointing `>`)
+- [ ] Implement SVG path for Phase 2 (Left-Pointing `<`)
+- [ ] Support `side` prop ('left' | 'right') for correct positioning
 - **Validation**: Component renders correct shape for each phase
 
 ### 2. Update Exon component
@@ -17,7 +17,9 @@
 - [ ] Render left edge with `exon.startPhase`
 - [ ] Render right edge with `exon.endPhase`
 - [ ] Apply phase-based fill color
-- **Validation**: Each exon shows correct phase shapes
+- [ ] Handle gene termini: Force Flat/Phase 0 for Exon 1 Start and Exon 79 End
+- [ ] Wrap component in `React.memo` for performance
+- **Validation**: Each exon shows correct phase shapes; First and Last exons look clean
 
 ### 3. Add phase color tokens
 
