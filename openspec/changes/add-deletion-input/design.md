@@ -106,3 +106,34 @@ The existing hook already provides:
 - `deletedExons: Set<number>` - set of deleted exon IDs
 
 The VisualizerContainer passes `deletedExons` to SvgRenderer, which passes `isDeleted` to each Exon.
+
+## Test Plan
+
+### Unit Tests
+
+1.  **DeletionInput Component**:
+    - **Validation Logic**:
+      - Verify valid ranges (e.g., 45-50) call `onApply`.
+      - Verify standard invalid ranges (start > end, out of bounds) show error messages and do _not_ call `onApply`.
+      - Verify non-integer inputs are handled gracefully.
+    - **State Management**: Verify input fields update with user typing.
+    - **Reset**: Verify "Clear" button calls `onClear` and resets internal input state.
+
+2.  **Exon Logic (Integration)**:
+    - **Props**: Verify passing `isDeleted` true/false correctly updates `Exon` component className or style.
+    - **Hook Integration**: Verify `useDmdLogic` updates `deletedExons` set correctly when `setDeletion` is called.
+
+### Browser Verification
+
+- **Launch & Load**: Use `open_browser` to navigate to `http://localhost:3000`.
+- **Interaction Flow**:
+  - **Input**: Enter "45" in Start and "50" in End. Click "Apply".
+  - **Visual Check**:
+    - Capture screenshot.
+    - Verify Exons 45-50 appear "deleted" (opacity/grayscale).
+    - Verify Start/End phase indicators on deleted exons are also dimmed.
+  - **Clear**: Click "Clear". Verify all exons return to full opacity.
+- **Error Handling**:
+  - Enter "50" in Start and "45" in End. Click "Apply".
+  - Verify error message appears in DOM (e.g., "Start exon must be less than end exon").
+  - Verify visualization does NOT change.

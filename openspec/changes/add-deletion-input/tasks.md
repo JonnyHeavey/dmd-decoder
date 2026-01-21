@@ -56,6 +56,13 @@
 - [ ] Test invalid inputs (0, 80, start > end)
 - **Validation**: All scenarios work correctly
 
+### 8. Automated Testing
+
+- [ ] Implement unit tests for `DeletionInput` (validation, callbacks)
+- [ ] Implement integration tests for `useDmdLogic` deletion state
+- [ ] Implement browser interaction test (Apply/Clear flow)
+- **Validation**: All tests pass
+
 ## Dependencies
 
 - Task 1 is independent
@@ -63,3 +70,4 @@
 - Task 4 is independent of input work
 - Tasks 5-6 can be done in parallel
 - Task 7 depends on all above
+- Task 8 depends on Task 7

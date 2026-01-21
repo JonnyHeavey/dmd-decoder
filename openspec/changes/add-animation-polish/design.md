@@ -179,4 +179,36 @@ User clicks "Apply" deletion
 │ 5. Auto-scroll to       │ (800ms - 1000ms)
 │    break site           │
 └─────────────────────────┘
+
+## Test Plan
+
+### Unit Tests
+
+1.  **Exon Animation**:
+    *   **Wrapper**: Verify `Exon` component is wrapped in `motion.g`.
+    *   **Props**: Verify `layout` prop is present. Verify `transition` props match design (stiffness: 300, damping: 30).
+    *   **Logic**: Verify `isDeleted` prop triggers expected variant changes (opacity: 0, scale: 0.8).
+
+2.  **Diagnosis Panel Animation**:
+    *   **AnimatePresence**: Verify `AnimatePresence` wraps the conditional rendering of the panel.
+    *   **Exit**: Verify exit animation properties are defined (opacity: 0, y: -20).
+
+3.  **Hooks**:
+    *   **useReducedMotion**: Verify animation config returns reduced settings when hook returns true.
+
+### Browser Verification
+
+*   **Launch & Load**: Use `open_browser` to navigate to `http://localhost:3000`.
+*   **Performance Check**:
+    *   **Action**: Apply a deletion (e.g., 45-50).
+    *   **Observation**:
+        *   Confirm animation is smooth (60fps target).
+        *   Confirm deleted exons fade *before* the gap closes (check sequence).
+        *   Confirm the viewport smooth-scrolls to the break site.
+*   **Reduced Motion Check**:
+    *   **Action**: Emulate `prefers-reduced-motion: reduce` in browser devtools.
+    *   **Action**: Apply deletion.
+    *   **Observation**: Confirm animations are instant or simple fades, with no spring physics or sliding.
+*   **Visual Polish**:
+    *   **Pulse**: Verify the break site indicator pulses briefly (2-3 times) upon appearance.
 ```

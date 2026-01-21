@@ -57,9 +57,17 @@
 - [ ] Test boundary cases (Del 1-5, Del 75-79)
 - **Validation**: All test cases display correct diagnosis
 
+### 8. Automated Testing
+
+- [ ] Implement unit tests for `DiagnosisPanel` (rendering, props)
+- [ ] Implement unit tests for `BreakSiteIndicator` (match/mismatch state)
+- [ ] Implement browser verification for Diagnosis appearance/disappearance
+- **Validation**: All tests pass
+
 ## Dependencies
 
 - Task 1-2 are independent
 - Task 3 depends on Task 1
 - Task 4-5 can be done in parallel with Tasks 1-3
 - Task 6-7 depend on all above
+- Task 8 depends on Task 7

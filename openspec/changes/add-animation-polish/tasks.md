@@ -65,9 +65,17 @@
 - [ ] Test various deletion sizes (single, small, large)
 - **Validation**: Animations feel polished and intentional
 
+### 10. Automated Testing
+
+- [ ] Implement unit tests for motion wrappers
+- [ ] Implement browser-based check for reduced motion preference
+- [ ] Verify no console warnings regarding Framer Motion
+- **Validation**: Tests pass, clean console
+
 ## Dependencies
 
 - Task 1 is independent
 - Tasks 2-6 depend on Task 1, can be parallel
 - Task 7 should be done early
 - Tasks 8-9 depend on all above
+- Task 10 depends on all above

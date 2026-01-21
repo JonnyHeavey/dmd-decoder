@@ -41,13 +41,24 @@
 
 ### 6. Visual verification
 
-- [ ] Verify phases match expected values (spot check Exon 44 = Phase 1 end)
-- [ ] Verify adjacent exon shapes show matching/mismatching clearly
-- [ ] Test color contrast for accessibility
-- **Validation**: Manual inspection, cross-reference with exon-data.ts
+- [ ] Use `open_browser` to load the application.
+- [ ] Capture screenshots to verify phase shapes render correctly (Start/End phases).
+- [ ] Inspect the DOM to verify `aria-label` presence and correctness.
+- [ ] Verify phases match expected values (spot check Exon 44 = Phase 1 end).
+- [ ] Verify adjacent exon shapes show matching/mismatching clearly.
+- [ ] Check for console errors during rendering.
+- **Validation**: Agent successfully inspects page via browser without issues.
+
+### 7. Automated Testing
+
+- [ ] Implement unit tests for `PhaseEdge` component (Phase 0, 1, 2, directions)
+- [ ] Implement unit tests for `Exon` component (props, termini)
+- [ ] Implement accessibility tests (check ARIA labels)
+- **Validation**: All tests pass
 
 ## Dependencies
 
 - Task 1 is independent
 - Tasks 2-3 depend on Task 1
 - Tasks 4-5 can be done in parallel after Task 2
+- Task 7 depends on Task 2
