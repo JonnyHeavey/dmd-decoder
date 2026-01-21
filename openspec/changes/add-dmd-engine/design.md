@@ -29,24 +29,24 @@ This is the foundational logic layer for DMD Decoder. The Medical Engine must be
 We will embed the exact base pair lengths for all 79 DMD exons. **Do not hallucinate or "find" this data—use the verified array below.**
 
 ```typescript
-export const DMD_EXON_LENGTHS = [
-  // Exons 1-10
-  104, 62, 23, 16, 88, 59, 110, 52, 25, 34,
+export const DMD_EXON_LENGTHS: readonly number[] = [
+  // Exons 1-10 (Critical Fixes Here)
+  104, 62, 93, 78, 93, 173, 119, 182, 129, 189,
   // Exons 11-20
-  46, 75, 54, 48, 48, 86, 176, 137, 88, 142,
+  182, 151, 120, 102, 108, 180, 176, 124, 88, 242,
   // Exons 21-30
-  13, 149, 111, 102, 104, 185, 122, 166, 160, 167,
+  181, 146, 213, 114, 156, 171, 183, 135, 150, 162,
   // Exons 31-40
-  107, 126, 81, 109, 151, 186, 94, 117, 107, 178,
+  111, 174, 156, 171, 180, 129, 171, 123, 138, 153,
   // Exons 41-50 (Hotspot Region)
-  188, 186, 173, 148, 176, 148, 150, 186, 102, 109,
+  183, 195, 173, 148, 176, 148, 150, 186, 102, 109,
   // Exons 51-60
   233, 118, 212, 154, 190, 87, 203, 76, 152, 157,
   // Exons 61-70
   95, 232, 125, 137, 181, 148, 137, 148, 140, 108,
   // Exons 71-79
-  39, 133, 158, 201, 205, 269, 132, 132, 83,
-];
+  39, 133, 158, 201, 205, 269, 132, 132, 78,
+] as const;
 ```
 
 **Alternatives considered:**
