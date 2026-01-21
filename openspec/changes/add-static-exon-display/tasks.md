@@ -4,56 +4,56 @@
 
 ### 1. Initialize shadcn/ui
 
-- [ ] Run `npx shadcn@latest init` in project root
-- [ ] Accept defaults or configure for project (TypeScript, Tailwind, App Router)
-- [ ] Verify `components/ui/` directory is created
-- [ ] Verify `lib/utils.ts` with `cn()` utility is created
+- [x] Run `npx shadcn@latest init` in project root
+- [x] Accept defaults or configure for project (TypeScript, Tailwind, App Router)
+- [x] Verify `components/ui/` directory is created
+- [x] Verify `lib/utils.ts` with `cn()` utility is created
 - **Validation**: shadcn infrastructure in place, no build errors
 
 ### 2. Create visualizer component directory
 
-- [ ] Create `components/visualizer/` directory (parallel to `components/ui/`)
+- [x] Create `components/visualizer/` directory (parallel to `components/ui/`)
 - **Validation**: Directory exists
 
 ### 3. Implement SvgRenderer component
 
-- [ ] Create `components/visualizer/SvgRenderer.tsx` with props interface
-- [ ] Render SVG container with viewBox
-- [ ] Map exons array to Exon components
+- [x] Create `components/visualizer/SvgRenderer.tsx` with props interface
+- [x] Render SVG container with viewBox
+- [x] Map exons array to Exon components
 - **Validation**: Component renders without errors
 
 ### 4. Implement Exon component
 
-- [ ] Create `components/visualizer/Exon.tsx` as a pure SVG group
-- [ ] Render rectangle with border radius
-- [ ] Center exon number text within rectangle
+- [x] Create `components/visualizer/Exon.tsx` as a pure SVG group
+- [x] Render rectangle with border radius
+- [x] Center exon number text within rectangle
 - **Validation**: Single exon renders correctly
 
 ### 5. Implement VisualizerContainer
 
-- [ ] Create `components/visualizer/VisualizerContainer.tsx`
-- [ ] Add `'use client'` directive at top of file (required for React hooks)
-- [ ] Import `useDmdLogic` from `@/lib/dmd/use-dmd-logic`
-- [ ] Optionally use `cn()` from `@/lib/utils` for conditional classNames
-- [ ] Call `useDmdLogic()` hook and extract `exons`
-- [ ] Pass exons data to SvgRenderer
-- [ ] Wrap in scrollable container with `overflow-x-auto`
+- [x] Create `components/visualizer/VisualizerContainer.tsx`
+- [x] Add `'use client'` directive at top of file (required for React hooks)
+- [x] Import `useDmdLogic` from `@/lib/dmd/use-dmd-logic`
+- [x] Optionally use `cn()` from `@/lib/utils` for conditional classNames
+- [x] Call `useDmdLogic()` hook and extract `exons`
+- [x] Pass exons data to SvgRenderer
+- [x] Wrap in scrollable container with `overflow-x-auto`
 - **Validation**: Container connects logic to renderer, no hydration errors
 
 ### 6. Add visualizer styles
 
-- [ ] Define color tokens (CSS variables in globals.css or Tailwind config)
-- [ ] Style scroll container using Tailwind utilities
-- [ ] Add responsive breakpoints
-- [ ] Ensure dark mode support via Tailwind's `dark:` variants
+- [x] Define color tokens (CSS variables in globals.css or Tailwind config)
+- [x] Style scroll container using Tailwind utilities
+- [x] Add responsive breakpoints
+- [x] Ensure dark mode support via Tailwind's `dark:` variants
 - **Validation**: Styles applied correctly, dark mode works
 
 ### 7. Update app/page.tsx
 
-- [ ] Remove default Next.js starter content
-- [ ] Import VisualizerContainer from `@/components/visualizer/VisualizerContainer`
-- [ ] Add page title (`<h1>`) and basic layout
-- [ ] Export `metadata` object with title and description for SEO:
+- [x] Remove default Next.js starter content
+- [x] Import VisualizerContainer from `@/components/visualizer/VisualizerContainer`
+- [x] Add page title (`<h1>`) and basic layout
+- [x] Export `metadata` object with title and description for SEO:
   ```typescript
   export const metadata = {
     title: "DMD Decoder",
@@ -65,10 +65,10 @@
 
 ### 8. Implement Unit Tests
 
-- [ ] Create `components/visualizer/__tests__/Exon.spec.tsx`
-- [ ] Create `components/visualizer/__tests__/SvgRenderer.spec.tsx`
-- [ ] Create `components/visualizer/__tests__/VisualizerContainer.spec.tsx`
-- [ ] Run `npm test` (Vitest)
+- [x] Create `components/visualizer/__tests__/Exon.spec.tsx`
+- [x] Create `components/visualizer/__tests__/SvgRenderer.spec.tsx`
+- [x] Create `components/visualizer/__tests__/VisualizerContainer.spec.tsx`
+- [x] Run `npm test` (Vitest)
 - **Validation**:
   - `Exon` test confirms correct number text rendering
   - `SvgRenderer` test confirms correct number of children
@@ -77,18 +77,18 @@
 
 ### 9. Local development verification
 
-- [ ] Run `npm run dev` to start development server
-- [ ] Open `http://localhost:3000` in browser
-- [ ] Verify no console errors or hydration warnings
+- [x] Run `npm run dev` to start development server
+- [x] Open `http://localhost:3000` in browser
+- [x] Verify no console errors or hydration warnings
 - **Validation**: App runs without runtime errors
 
 ### 10. Visual verification
 
-- [ ] Verify all 79 exons display
-- [ ] Verify exon numbers are readable (centered, legible)
-- [ ] Test horizontal scroll on narrow viewport (resize browser)
-- [ ] Test on dark mode (toggle system preference)
-- [ ] Verify SVG has appropriate `aria-label`
+- [x] Verify all 79 exons display
+- [x] Verify exon numbers are readable (centered, legible)
+- [x] Test horizontal scroll on narrow viewport (resize browser)
+- [x] Test on dark mode (toggle system preference)
+- [x] Verify SVG has appropriate `aria-label`
 - **Validation**: Manual visual inspection passes
 
 ## Dependencies
