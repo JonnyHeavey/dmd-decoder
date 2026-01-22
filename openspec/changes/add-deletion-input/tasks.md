@@ -4,15 +4,18 @@
 
 ### 1. Create DeletionInput component
 
-- [ ] Create `DeletionInput.tsx` with form layout
-- [ ] Add number inputs for start and end exon
-- [ ] Add Apply and Clear buttons
-- [ ] Add error message display area
-- **Validation**: Component renders form elements
+- [ ] Run `npx shadcn@latest add button input label card` to install components
+- [ ] Create `components/deletion-input/DeletionInput.tsx`
+- [ ] Implement layout using ShadCN `Card` for container
+- [ ] Use ShadCN `Input` and `Label` for start/end fields
+- [ ] Add `Button` components for Apply and Clear
+- [ ] Add error message display area (using Tailwind text-destructive)
+- **Validation**: Component renders form elements nicely styled
 
 ### 2. Implement input validation
 
-- [ ] Validate on Apply button click
+- [ ] Export `validateDeletion` function from `lib/dmd/core.ts`
+- [ ] Import and use `validateDeletion` in component for pre-validation
 - [ ] Check both fields are filled
 - [ ] Check values are integers 1-79
 - [ ] Check start ≤ end
@@ -42,9 +45,9 @@
 
 ### 6. Style the input form
 
-- [ ] Add responsive layout (stack on mobile)
-- [ ] Style error messages (red, visible)
-- [ ] Style buttons (Apply primary, Clear secondary)
+- [ ] Add responsive layout (stack on mobile) using Tailwind classes
+- [ ] Style error messages (red, visible) using `text-destructive`
+- [ ] Style buttons (Apply primary, Clear secondary/outline)
 - **Validation**: Form looks polished and accessible
 
 ### 7. Integration testing

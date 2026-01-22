@@ -27,10 +27,9 @@
 ## Component Structure
 
 ```
-app/components/
+components/
   deletion-input/
-    DeletionInput.tsx      # Form with inputs and buttons
-    DeletionInput.css      # Styles
+    DeletionInput.tsx      # Form with inputs and buttons (using ShadCN/Tailwind)
   visualizer/
     VisualizerContainer.tsx  # Updated to pass deletedExonIds
     SvgRenderer.tsx          # Updated to style deleted exons
