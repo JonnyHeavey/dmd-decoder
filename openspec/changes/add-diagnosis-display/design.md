@@ -14,7 +14,6 @@
 │  │                                                      │   │
 │  │  ┌────────────────┐                                 │   │
 │  │  │   DUCHENNE     │  Out-of-Frame                   │   │
-│  │  │    (DMD)       │  Severity: Severe               │   │
 │  │  └────────────────┘                                 │   │
 │  │                                                      │   │
 │  │  Explanation:                                        │   │
@@ -34,7 +33,6 @@
 app/components/
   diagnosis/
     DiagnosisPanel.tsx     # Main diagnosis display
-    DiagnosisPanel.css     # Styles
   visualizer/
     SvgRenderer.tsx        # Updated to highlight break site
     BreakSiteIndicator.tsx # Visual marker at deletion junction
@@ -63,25 +61,17 @@ if (!result || !deletion) {
 
 ### Duchenne Styling
 
-```css
-.diagnosis-panel--duchenne {
-  --diagnosis-bg: #fee2e2; /* Red-100 */
-  --diagnosis-border: #ef4444; /* Red-500 */
-  --diagnosis-text: #991b1b; /* Red-800 */
-  --diagnosis-badge: #dc2626; /* Red-600 */
-}
-```
+- Background: `bg-red-100` (Red-100)
+- Border: `border-red-500` (Red-500)
+- Text: `text-red-800` (Red-800)
+- Badge: `bg-red-600` (Red-600)
 
 ### Becker Styling
 
-```css
-.diagnosis-panel--becker {
-  --diagnosis-bg: #d1fae5; /* Green-100 */
-  --diagnosis-border: #10b981; /* Green-500 */
-  --diagnosis-text: #065f46; /* Green-800 */
-  --diagnosis-badge: #059669; /* Green-600 */
-}
-```
+- Background: `bg-green-100` (Green-100)
+- Border: `border-green-500` (Green-500)
+- Text: `text-green-800` (Green-800)
+- Badge: `bg-green-600` (Green-600)
 
 ## Break Site Highlighting
 
@@ -104,7 +94,11 @@ interface BreakSiteIndicatorProps {
   upstreamExon: ExonNode;
   downstreamExon: ExonNode;
   isMatch: boolean;
-  x: number; // Position between the two exons
+  // Position calculation must account for the fact that deleted exons
+  // are still rendered (greyed out). The indicator should overlap
+  // or span the deleted region.
+  startX: number; // End of upstream exon
+  endX: number; // Start of downstream exon
 }
 ```
 
@@ -123,7 +117,8 @@ useDmdLogic.result → VisualizerContainer → DiagnosisPanel
 - Use semantic heading for "Diagnosis Result"
 - ARIA live region for result updates
 - Don't rely on color alone (icons, text labels)
-- Consider screen reader announcement: "Diagnosis: Duchenne Muscular Dystrophy, Out of Frame, Severity Severe"
+- Consider screen reader announcement: "Diagnosis: Duchenne Muscular Dystrophy, Out of Frame"
+- Container must have `role="alert"` or `aria-live="polite"` present in the DOM _before_ content is populated to ensure announcement.
 
 ## Test Plan
 
@@ -131,8 +126,8 @@ useDmdLogic.result → VisualizerContainer → DiagnosisPanel
 
 1.  **DiagnosisPanel Component**:
     - **Rendering**: Verify component returns `null` when `result` or `deletion` is null.
-    - **Content**: Verify correct text displays for Duchenne vs. Becker inputs (title, severity, reason).
-    - **Styling**: Verify correct CSS classes are applied based on diagnosis type (`diagnosis-panel--duchenne`, `diagnosis-panel--becker`).
+    - **Content**: Verify correct text displays for Duchenne vs. Becker inputs (title, frame status, reason).
+    - **Styling**: Verify correct Tailwind classes are applied based on diagnosis type.
 
 2.  **BreakSiteIndicator Component**:
     - **Logic**: Verify correct icon/color is rendered based on `isMatch` prop (e.g., Green Check vs. Red Warning).

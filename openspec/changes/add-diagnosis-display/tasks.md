@@ -7,14 +7,14 @@
 - [ ] Create `DiagnosisPanel.tsx` with layout
 - [ ] Display diagnosis name (Duchenne/Becker)
 - [ ] Display frame status (In-Frame/Out-of-Frame)
-- [ ] Display severity (Severe/Milder)
 - [ ] Display explanation/reason text
 - **Validation**: Component renders all fields correctly
 
 ### 2. Style DiagnosisPanel
 
-- [ ] Add color scheme for Duchenne (red tones)
-- [ ] Add color scheme for Becker (green tones)
+- [ ] Use `clsx` or `cn` helper for conditional classes
+- [ ] Add Tailwind color scheme for Duchenne (red tones)
+- [ ] Add Tailwind color scheme for Becker (green tones)
 - [ ] Style diagnosis badge/label
 - [ ] Ensure responsive layout
 - **Validation**: Visual distinction between outcomes is clear
@@ -36,14 +36,15 @@
 
 ### 5. Update SvgRenderer for break site
 
-- [ ] Calculate break site position from deletion range
-- [ ] Render BreakSiteIndicator when deletion is active
+- [ ] Calculate upstream (start - 1) and downstream (end + 1) exon positions
+- [ ] Note: Deleted exons are styled (greyed) but present. Indicator must span this range.
+- [ ] Render BreakSiteIndicator overlaying the deleted region
 - [ ] Ensure indicator is visible (z-index, sizing)
 - **Validation**: Break site is visually prominent
 
 ### 6. Add accessibility features
 
-- [ ] Add appropriate ARIA labels
+- [ ] Add `role="alert"` or `aria-live="polite"` to container
 - [ ] Ensure color is not the only indicator
 - [ ] Add focus management for screen readers
 - **Validation**: Passes basic accessibility check

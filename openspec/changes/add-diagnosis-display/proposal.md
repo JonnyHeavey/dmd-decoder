@@ -14,7 +14,6 @@ With deletion input (Phase 3) complete, users can specify deletions but don't se
 
 - Display diagnosis result panel (Duchenne/Becker)
 - Show frame status (In-Frame / Out-of-Frame)
-- Show severity indicator (Severe / Milder)
 - Display explanation/reason for the result
 - Highlight the "break site" (the junction between last present exon before deletion and first present exon after)
 - Style diagnosis appropriately (color-coded by outcome)
