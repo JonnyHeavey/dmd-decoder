@@ -1,10 +1,10 @@
 # Proposal: Add Deletion Input
 
-## Summary
+## What Changes
 
 Add user controls for specifying a deletion range (start and end exon) and visually mark deleted exons in the visualization. This enables users to model their specific genetic deletion.
 
-## Motivation
+## Why
 
 Without input controls, users cannot interact with the visualization. This phase bridges the static display with the core use case: "What happens if exons X-Y are deleted?"
 
