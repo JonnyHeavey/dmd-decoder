@@ -23,25 +23,24 @@ The system SHALL render all 79 exons of the DMD gene as visual elements in a hor
 
 ### Requirement: Exon Visual Representation
 
-Each exon SHALL be rendered as a distinct visual element with readable identification.
+Each exon SHALL be rendered as a distinct visual element with readable identification **and phase indicators**.
 
 #### Scenario: Exon appearance
 
 - **WHEN** an exon is rendered
-- **THEN** it appears as a rectangle with rounded corners
+- **THEN** it appears as a rectangle with **shaped edges indicating phases**
 - **AND** the exon number is centered and legible
 
-#### Scenario: Exon spacing
+#### Scenario: Phase shapes
 
-- **WHEN** multiple exons are rendered
-- **THEN** they have consistent spacing between them
-- **AND** the spacing is visually distinct (exons do not touch)
+- **WHEN** an exon with end Phase 0 is rendered
+- **THEN** the right edge is flat (vertical line)
 
-#### Scenario: Dark mode support
+- **WHEN** an exon with end Phase 1 is rendered
+- **THEN** the right edge is pointed (chevron out)
 
-- **WHEN** the user's system preference is dark mode
-- **THEN** the visualizer renders with appropriate dark mode colors
-- **AND** exon numbers remain legible
+- **WHEN** an exon with end Phase 2 is rendered
+- **THEN** the right edge is notched (chevron in)
 
 ---
 
@@ -68,4 +67,25 @@ The visualization SHALL follow the Renderer Pattern, separating logic from prese
 - **WHEN** the Container component is implemented
 - **THEN** it includes the `'use client'` directive
 - **AND** no hydration errors occur during render
+
+### Requirement: Phase Visualization
+
+The system SHALL display visual indicators for the start and end phase of each exon.
+
+#### Scenario: Phase indicator display
+
+- **WHEN** an exon is rendered
+- **THEN** the left edge shape reflects the exon's start phase
+- **AND** the right edge shape reflects the exon's end phase
+
+#### Scenario: Phase color coding
+
+- **WHEN** exons are rendered
+- **THEN** each exon is color-coded based on its end phase
+- **AND** the three phase colors are visually distinct
+
+#### Scenario: Phase information accessibility
+
+- **WHEN** a user hovers over or focuses an exon
+- **THEN** the phase values are displayed as text (e.g., tooltip)
 
