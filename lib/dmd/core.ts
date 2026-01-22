@@ -51,7 +51,7 @@ export function validateAnchorPoints(map: ExonNode[]): void {
 /**
  * Validates the deletion range inputs.
  */
-function validateDeletion(start: number, end: number): void {
+export function validateDeletion(start: number, end: number): void {
   if (!Number.isInteger(start) || !Number.isInteger(end)) {
     throw new Error("Inputs must be integers");
   }

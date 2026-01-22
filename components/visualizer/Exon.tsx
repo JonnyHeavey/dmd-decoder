@@ -98,7 +98,10 @@ export const Exon = memo(({
       </title>
       <path
         d={pathData}
-        style={fillStyle}
+        style={{
+          ...fillStyle,
+          ...(isDeleted ? { opacity: 0.3, filter: "grayscale(100%)" } : {}),
+        }}
         strokeWidth="1"
         className="stroke-black/20" 
       />

@@ -51,5 +51,6 @@ export function useDmdLogic() {
     setDeletion,
     clearDeletion,
     result,
+    deletion,
   };
 }
