@@ -4,14 +4,15 @@
 
 ### 1. Install and configure Framer Motion
 
-- [ ] Verify framer-motion is installed (should be per project.md)
-- [ ] Import motion components in visualizer files
+- [ ] Verify framer-motion is installed
+- [ ] Configure `LazyMotion` with `domMax` to optimize bundle size
+- [ ] Use `m` components instead of `motion` where possible
 - [ ] Set up LayoutGroup provider if needed
-- **Validation**: Imports work, no build errors
+- **Validation**: Imports work, bundle analysis shows efficient loading
 
 ### 2. Add exon layout animations
 
-- [ ] Wrap Exon components in motion.g
+- [ ] Wrap Exon components in `m.g` (was motion.g)
 - [ ] Add `layout` prop for automatic position animations
 - [ ] Configure spring physics (stiffness: 300, damping: 30)
 - **Validation**: Exons animate position when deleted
@@ -41,8 +42,8 @@
 
 - [ ] Add ref to break site element
 - [ ] Use scrollIntoView on deletion apply
-- [ ] Configure smooth scrolling behavior
-- **Validation**: Viewport centers on deletion site
+- [ ] Use primitive dependencies (start/end) for useEffect
+- **Validation**: Viewport centers on deletion site without loops
 
 ### 7. Add reduced motion support
 
@@ -55,13 +56,15 @@
 
 - [ ] Profile with Chrome DevTools Performance tab
 - [ ] Check for jank during 79-exon animations
+- [ ] Validate `will-change: transform` usage on SVG groups
 - [ ] Optimize if frame drops below 60fps
 - **Validation**: Smooth 60fps animations
 
 ### 9. Visual polish and timing
 
 - [ ] Fine-tune animation durations and delays
-- [ ] Ensure sequence feels natural
+- [ ] Ensure sequence follows design (Scroll -> Fade/Collapse -> Diagnosis)
+- [ ] Verify scroll happens BEFORE significant layout changes
 - [ ] Test various deletion sizes (single, small, large)
 - **Validation**: Animations feel polished and intentional
 
