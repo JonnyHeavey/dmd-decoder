@@ -1,12 +1,12 @@
 # Proposal: Add Diagnosis Display
 
-## Summary
+## Why
 
 Display the diagnosis result (Duchenne or Becker) after a deletion is applied, including the frame status, severity, and explanation of why the phases match or mismatch. This is the core value proposition of the application.
 
-## Motivation
-
 With deletion input (Phase 3) complete, users can specify deletions but don't see the result. This phase connects the visual deletion to the **diagnosis output** from the DMD Engine, making the app functionally complete for its primary use case.
+
+## What Changes
 
 ## Scope
 
