@@ -22,7 +22,12 @@ export const VisualizerContainer = () => {
       </div>
 
       <div className={cn("w-full overflow-x-auto p-4 border rounded-lg bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800")}>
-        <SvgRenderer exons={exons} deletedExonIds={deletedExons} deletion={deletion} />
+        <SvgRenderer 
+          exons={exons} 
+          deletedExonIds={deletedExons} 
+          deletion={deletion} 
+          isMatch={result ? result.diagnosis === "Becker" : undefined}
+        />
       </div>
     </div>
   );
