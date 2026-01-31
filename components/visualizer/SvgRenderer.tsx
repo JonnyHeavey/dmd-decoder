@@ -3,6 +3,12 @@ import { ExonNode } from "@/lib/dmd/types";
 import { Exon, EXON_WIDTH, EXON_HEIGHT } from "./Exon";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { 
+  getLayoutTransition, 
+  getIndicatorTransition,
+  getExitTransition,
+  ANIMATION_DURATIONS 
+} from "@/lib/animation/animation-config";
 
 const EXON_GAP = 2;
 
@@ -20,6 +26,19 @@ export const SvgRenderer = ({ exons, deletedExonIds, deletion, isMatch }: SvgRen
   const indicatorRef = useRef<SVGGElement>(null);
   const shouldReduceMotion = useReducedMotion();
   
+  // Create a map of deleted exon IDs to their index in the deletion range
+  // This enables staggered exit animation
+  const deletionIndexMap = new Map<number, number>();
+  if (deletion && deletedExonIds) {
+    let index = 0;
+    for (let exonId = deletion.start; exonId <= deletion.end; exonId++) {
+      if (deletedExonIds.has(exonId)) {
+        deletionIndexMap.set(exonId, index);
+        index++;
+      }
+    }
+  }
+  
   useEffect(() => {
     if (deletion && indicatorRef.current) {
        indicatorRef.current.scrollIntoView({ 
@@ -33,9 +52,7 @@ export const SvgRenderer = ({ exons, deletedExonIds, deletion, isMatch }: SvgRen
   const totalWidth =
     visibleExons.length * EXON_WIDTH + Math.max(0, visibleExons.length - 1) * EXON_GAP;
 
-  const layoutTransition = shouldReduceMotion 
-    ? { duration: 0 } 
-    : { type: "spring" as const, stiffness: 300, damping: 30, layout: { duration: 0.4 } };
+  const layoutTransition = getLayoutTransition(shouldReduceMotion ?? false);
 
   let indicator = null;
   
@@ -54,12 +71,7 @@ export const SvgRenderer = ({ exons, deletedExonIds, deletion, isMatch }: SvgRen
         // endX is the left edge of the downstream exon
         const endX = downstreamIndex * (EXON_WIDTH + EXON_GAP);
 
-        const pulseTransition = shouldReduceMotion
-          ? { duration: 0 }
-          : { 
-              opacity: { delay: 0.6, duration: 0.3 },
-              scale: { delay: 0.6, duration: 0.4, repeat: 2 }
-            };
+        const pulseTransition = getIndicatorTransition(shouldReduceMotion ?? false);
         
         indicator = (
            <m.g
@@ -88,27 +100,44 @@ export const SvgRenderer = ({ exons, deletedExonIds, deletion, isMatch }: SvgRen
       style={{ overflow: "visible" }}
     >
       <AnimatePresence mode="popLayout">
-        {visibleExons.map((exon, index) => (
-          <m.g
-            key={exon.id}
-            layout
-            initial={false}
-            animate={{ 
-              x: index * (EXON_WIDTH + EXON_GAP),
-              opacity: 1,
-              scale: 1
-            }}
-            exit={{ opacity: 0, scale: 0.5 }}
-            transition={layoutTransition}
-            style={{ willChange: "transform" }}
-          >
-            <Exon
-              exon={exon}
-              x={0} // Position handled by wrapper
-              isDeleted={false} // Always visible if passed here
-            />
-          </m.g>
-        ))}
+        {exons.map((exon) => {
+          const isDeleted = deletedExonIds?.has(exon.id);
+          
+          // Skip deleted exons - they'll be removed and animated out
+          if (isDeleted) {
+            return null;
+          }
+          
+          // Calculate position index among visible exons
+          const visibleIndex = visibleExons.findIndex(e => e.id === exon.id);
+          if (visibleIndex === -1) return null;
+          
+          return (
+            <m.g
+              key={exon.id}
+              layout
+              initial={false}
+              animate={{ 
+                x: visibleIndex * (EXON_WIDTH + EXON_GAP),
+                opacity: 1,
+                scale: 1
+              }}
+              exit={{ 
+                opacity: 0, 
+                scale: 0.5,
+                transition: getExitTransition(0, shouldReduceMotion ?? false)
+              }}
+              transition={layoutTransition}
+              style={{ willChange: "transform" }}
+            >
+              <Exon
+                exon={exon}
+                x={0} // Position handled by wrapper
+                isDeleted={false}
+              />
+            </m.g>
+          );
+        })}
       </AnimatePresence>
       {indicator}
     </svg>

@@ -82,9 +82,23 @@ Add a "Replay Animation" button that allows users to re-watch the deletion visua
 - Appears after the initial animation sequence completes
 - Resets the visualization to show all 79 exons
 - Triggers the full animation sequence again with the same deletion range
-- Disappears during playback, reappears when complete
+- Disappears during playback and replay transition, reappears when complete
 
-**Rationale**: Educational tools benefit from repetition. Users may want to re-watch the animation to better understand the deletion process without having to clear and re-enter the deletion range.
+**Implementation approach**: The replay works by combining two mechanisms:
+
+1. **Data clearing**: Clear the deletion state (so deletedExons becomes empty)
+2. **Key-based remounting**: Increment a key on SvgRenderer to force complete unmount/remount
+3. This ensures Framer Motion starts fresh with no residual animation state
+4. After the component remounts with all 79 exons visible, re-apply the stored deletion
+5. The animation then plays naturally as if it were a fresh deletion
+
+**Why both mechanisms are needed**:
+
+- Data clearing alone won't work: Framer Motion maintains internal animation state and would animate FROM the collapsed positions
+- Key remounting alone won't work: The exons would still be marked as deleted if we don't clear the deletion state
+- Combining both ensures a true visual reset with all exons at their original positions
+
+**Rationale**: Educational tools benefit from repetition. Users may want to re-watch the animation to better understand the deletion process without having to clear and re-enter the deletion range. This approach ensures the animation plays from the true beginning, with all exons visible before the deletion starts.
 
 ## Risks / Trade-offs
 
