@@ -16,20 +16,20 @@ export const BreakSiteIndicator = ({
   const centerY = EXON_HEIGHT / 2;
   
   if (isMatch) {
-    // Green connector/check
+    // Neutral connector with checkmark
     return (
       <g className="break-site-indicator match">
          {/* Connector line */}
          <line 
             x1={startX} y1={centerY} 
             x2={endX} y2={centerY} 
-            stroke="#16a34a"  
+            stroke="#475569"  
             strokeWidth="4" 
             strokeDasharray="6 4"
             opacity="0.8"
          />
          {/* Checkmark icon at center */}
-         <circle cx={midX} cy={centerY} r="12" fill="#16a34a" />
+         <circle cx={midX} cy={centerY} r="12" fill="#475569" />
          <path 
             d={`M${midX-4} ${centerY} l3 3 l5 -5`} 
             stroke="white" 
@@ -42,20 +42,20 @@ export const BreakSiteIndicator = ({
     );
   }
 
-  // Red mismatch warning
+  // Neutral mismatch warning
   return (
     <g className="break-site-indicator mismatch">
        {/* Warning line */}
        <line 
           x1={startX} y1={centerY} 
           x2={endX} y2={centerY} 
-          stroke="#dc2626" 
+          stroke="#475569" 
           strokeWidth="4" 
           strokeDasharray="6 4"
           opacity="0.8"
        />
        {/* Warning icon at center */}
-       <circle cx={midX} cy={centerY} r="14" fill="#dc2626" />
+       <circle cx={midX} cy={centerY} r="14" fill="#475569" />
         <text 
          x={midX} 
          y={centerY} 

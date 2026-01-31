@@ -66,19 +66,19 @@ Badge: bg-slate-700 or bg-zinc-700 (both diagnoses)
 
 ### 3. Break Site Indicator Redesign
 
-**Decision**: Use a unified visual style for both match and mismatch states.
+**Decision**: Use a unified color palette while retaining differentiated icons for match and mismatch states.
 
 **Options Considered**:
 
-| Option                                 | Match Visual        | Mismatch Visual       | Pros                   | Cons                       |
-| -------------------------------------- | ------------------- | --------------------- | ---------------------- | -------------------------- |
-| A. Same color, different icons         | Blue with link icon | Blue with unlink icon | Clear, accessible      | Still has implicit meaning |
-| B. Same color, same line style         | Blue dashed line    | Blue dashed line      | Most neutral           | May lose educational value |
-| C. Same color, different line patterns | Blue solid line     | Blue dotted line      | Subtle differentiation | Relies on visual detail    |
+| Option                                 | Match Visual         | Mismatch Visual         | Pros                       | Cons                       |
+| -------------------------------------- | -------------------- | ----------------------- | -------------------------- | -------------------------- |
+| A. Same color, different icons         | Slate with checkmark | Slate with warning icon | Clear, accessible, neutral | None significant           |
+| B. Same color, same line style         | Slate dashed line    | Slate dashed line       | Most neutral               | May lose educational value |
+| C. Same color, different line patterns | Slate solid line     | Slate dotted line       | Subtle differentiation     | Relies on visual detail    |
 
-**Selected**: **Option B** - Same visual treatment with neutral blue color and informational text/labels for differentiation.
+**Selected**: **Option A** - Unified neutral color (slate) with differentiated icons (checkmark for match, warning for mismatch).
 
-**Rationale**: The educational value of showing connection status should come from the explanation text and the exon phase shapes themselves, not from the connector color. The phases are designed to visually show whether they "fit together."
+**Rationale**: Retaining different icons preserves the educational value of showing phase compatibility while removing the emotional color semantics. The checkmark and warning icons convey factual information (phases align or don't) without implying good/bad value judgments when paired with a neutral color.
 
 ### 4. Component Changes
 
@@ -95,8 +95,8 @@ className={cn(
     : "bg-green-100 border-green-500 text-green-800"
 )}
 
-// AFTER (unified)
-className="rounded-lg border p-6 my-6 bg-slate-50 border-slate-300 text-slate-800"
+// AFTER (unified) - using cn() for codebase consistency
+className={cn("rounded-lg border p-6 my-6 bg-slate-50 border-slate-300 text-slate-800")}
 ```
 
 Similarly for the badge:
@@ -108,23 +108,28 @@ className={cn(
   isDuchenne ? "bg-red-600" : "bg-green-600"
 )}
 
-// AFTER
-className="px-4 py-2 rounded-md font-bold text-white bg-slate-700"
+// AFTER - using cn() for codebase consistency
+className={cn("px-4 py-2 rounded-md font-bold text-white bg-slate-700")}
 ```
 
 #### BreakSiteIndicator.tsx
 
-Replace red/green with neutral blue, and optionally simplify the icons:
+Replace red/green with neutral slate while retaining the existing icon differentiation:
 
 ```tsx
 // Unified color for both states
 const indicatorColor = "#475569"; // slate-600
 
-// Both match and mismatch use the same line style
+// Both match and mismatch use the same line color
 <line stroke={indicatorColor} strokeWidth="4" ... />
+
+// Icons remain differentiated:
+// - Match: checkmark icon (existing) with slate fill
+// - Mismatch: warning icon (existing) with slate fill
+<circle fill={indicatorColor} ... />
 ```
 
-Consider simplifying the icons or removing them entirely since the exon shapes themselves show the phase compatibility.
+The icons (checkmark for match, exclamation for mismatch) are retained to preserve educational value, but all use the neutral slate color to avoid emotional connotations.
 
 ### 5. Accessibility Considerations
 
@@ -180,6 +185,5 @@ The `diagnosis-display` spec requirement for "Visual Distinction" needs modifica
 
 ## Future Considerations
 
-- **Dark Mode**: The neutral slate palette works well in both light and dark modes
 - **Theming**: A neutral base makes it easier to add user preferences later
 - **Additional Information**: Consider adding an expandable section for more detailed explanations without changing the visual treatment

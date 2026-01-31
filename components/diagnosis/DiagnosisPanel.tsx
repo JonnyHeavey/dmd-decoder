@@ -11,15 +11,12 @@ export function DiagnosisPanel({ result, deletion }: DiagnosisPanelProps) {
     return null;
   }
 
-  const isDuchenne = result.diagnosis === "Duchenne";
+
 
   return (
     <div
       className={cn(
-        "rounded-lg border p-6 my-6 transition-colors",
-        isDuchenne
-          ? "bg-red-100 border-red-500 text-red-800"
-          : "bg-green-100 border-green-500 text-green-800"
+        "rounded-lg border p-6 my-6 transition-colors bg-slate-50 border-slate-300 text-slate-800"
       )}
       role="alert"
       aria-live="polite"
@@ -32,8 +29,7 @@ export function DiagnosisPanel({ result, deletion }: DiagnosisPanelProps) {
         <div className="flex items-center gap-4">
           <div
             className={cn(
-              "px-4 py-2 rounded-md font-bold text-white text-lg shadow-sm",
-              isDuchenne ? "bg-red-600" : "bg-green-600"
+              "px-4 py-2 rounded-md font-bold text-white text-lg shadow-sm bg-slate-700"
             )}
           >
             {result.diagnosis.toUpperCase()}

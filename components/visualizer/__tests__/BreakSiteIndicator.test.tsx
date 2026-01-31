@@ -19,8 +19,8 @@ describe("BreakSiteIndicator", () => {
         expect(g).toHaveClass("match");
         
         // Assertions for SVG elements specific to match
-        // Green color
-        expect(container.innerHTML).toContain("#16a34a");
+        // Neutral slate color
+        expect(container.innerHTML).toContain("#475569");
     });
 
     it("renders mismatch indicator correctly", () => {
@@ -33,8 +33,8 @@ describe("BreakSiteIndicator", () => {
         const g = container.querySelector("g");
         expect(g).toHaveClass("mismatch");
         
-        // Red color
-        expect(container.innerHTML).toContain("#dc2626");
+        // Neutral slate color
+        expect(container.innerHTML).toContain("#475569");
         // Warning text
         expect(container.textContent).toContain("!");
     });

@@ -34,7 +34,7 @@ describe("DiagnosisPanel", () => {
         expect(screen.getByText("Mismatch reason")).toBeInTheDocument();
         
         const panel = screen.getByRole("alert");
-        expect(panel.className).toContain("bg-red-100");
+        expect(panel.className).toContain("bg-slate-50");
     });
 
     it("renders Becker diagnosis correctly", () => {
@@ -45,6 +45,6 @@ describe("DiagnosisPanel", () => {
         expect(screen.getByText("Match reason")).toBeInTheDocument();
 
         const panel = screen.getByRole("alert");
-        expect(panel.className).toContain("bg-green-100");
+        expect(panel.className).toContain("bg-slate-50");
     });
 });

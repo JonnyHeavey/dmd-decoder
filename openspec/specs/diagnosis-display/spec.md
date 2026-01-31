@@ -25,24 +25,6 @@ The system SHALL display the diagnosis result after a deletion is applied.
 
 ---
 
-### Requirement: Diagnosis Visual Distinction
-
-The diagnosis panel SHALL use visual styling to distinguish between Duchenne and Becker outcomes.
-
-#### Scenario: Duchenne styling
-
-- **WHEN** the diagnosis is Duchenne
-- **THEN** the panel uses red/warning color tones
-- **AND** severity is emphasized as "Severe"
-
-#### Scenario: Becker styling
-
-- **WHEN** the diagnosis is Becker
-- **THEN** the panel uses green/positive color tones
-- **AND** severity is indicated as "Milder"
-
----
-
 ### Requirement: Break Site Visualization
 
 The visualization SHALL highlight the break site where the deletion junction occurs.
@@ -52,15 +34,22 @@ The visualization SHALL highlight the break site where the deletion junction occ
 - **WHEN** a deletion is applied
 - **THEN** the junction between the last exon before deletion and first exon after deletion is highlighted
 
-#### Scenario: Match/mismatch indication
+#### Scenario: Neutral break site indicator
 
 - **WHEN** the break site is in-frame (phases match)
-- **THEN** a positive indicator (e.g., green connector) is shown
+- **THEN** a neutral connector is shown (e.g., slate-colored line)
+- **AND** no success/positive color semantics are used
 
 - **WHEN** the break site is out-of-frame (phases mismatch)
-- **THEN** a negative indicator (e.g., red gap/warning) is shown
+- **THEN** a neutral connector is shown (same color as match state)
+- **AND** no error/warning color semantics are used
 
----
+#### Scenario: Match/mismatch information
+
+- **WHEN** viewing a break site
+- **THEN** the phase compatibility is visually indicated by the exon shapes themselves
+- **AND** additional contextual information is provided via the diagnosis explanation
+- **AND** the visual presentation does not imply judgment about the outcome
 
 ### Requirement: Diagnosis Accuracy
 
@@ -85,4 +74,36 @@ The diagnosis display SHALL accurately reflect the DMD Engine calculations.
 
 - **WHEN** deletion 45-51 is entered
 - **THEN** diagnosis shows "Becker", "In-Frame", "Milder"
+
+### Requirement: Diagnosis Visual Presentation
+
+The diagnosis panel SHALL present all diagnosis outcomes with consistent, neutral visual styling.
+
+#### Scenario: Unified visual styling
+
+- **WHEN** a diagnosis is displayed (either Duchenne or Becker)
+- **THEN** the panel uses neutral, clinical color tones (e.g., slate/gray palette)
+- **AND** the styling is identical regardless of diagnosis type
+- **AND** no colors imply value judgments (no error/success coloring)
+
+#### Scenario: Information-based differentiation
+
+- **WHEN** the diagnosis is Duchenne
+- **THEN** the diagnosis name "DUCHENNE" is displayed prominently
+- **AND** the frame status shows "Out-of-Frame"
+- **AND** the severity text indicates the clinical implications
+
+- **WHEN** the diagnosis is Becker
+- **THEN** the diagnosis name "BECKER" is displayed prominently
+- **AND** the frame status shows "In-Frame"
+- **AND** the severity text indicates the clinical implications
+
+#### Scenario: Visual neutrality principle
+
+- **WHEN** viewing the diagnosis panel
+- **THEN** neither outcome appears visually as an "error" or "success"
+- **AND** both diagnoses are presented with equal visual weight
+- **AND** the presentation is appropriate for sensitive medical information
+
+---
 

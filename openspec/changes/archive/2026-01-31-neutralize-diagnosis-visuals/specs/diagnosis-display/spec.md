@@ -1,12 +1,15 @@
 # diagnosis-display Specification Delta
 
+## RENAMED Requirements
+
+- FROM: `### Requirement: Diagnosis Visual Distinction`
+- TO: `### Requirement: Diagnosis Visual Presentation`
+
 ## MODIFIED Requirements
 
 ### Requirement: Diagnosis Visual Presentation
 
 The diagnosis panel SHALL present all diagnosis outcomes with consistent, neutral visual styling.
-
-**Replaces**: Requirement: Diagnosis Visual Distinction
 
 #### Scenario: Unified visual styling
 
@@ -36,11 +39,14 @@ The diagnosis panel SHALL present all diagnosis outcomes with consistent, neutra
 
 ---
 
-### Requirement: Break Site Visual Presentation
+### Requirement: Break Site Visualization
 
-The break site indicator SHALL use neutral, consistent visual styling.
+The visualization SHALL highlight the break site where the deletion junction occurs.
 
-**Modifies**: Requirement: Break Site Visualization (Match/mismatch indication section)
+#### Scenario: Break site identification
+
+- **WHEN** a deletion is applied
+- **THEN** the junction between the last exon before deletion and first exon after deletion is highlighted
 
 #### Scenario: Neutral break site indicator
 
