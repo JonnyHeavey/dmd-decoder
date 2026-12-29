@@ -1,7 +1,7 @@
 "use client";
 
 import { Link2, RotateCcw, Unlink2 } from "lucide-react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { MotionConfig, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useElementWidth } from "@/hooks/use-element-width";
@@ -67,7 +67,20 @@ const TILE_STYLE: Record<Role | "edge-upstream" | "edge-downstream", string> = {
   deleted: "fill-surface stroke-foreground/50",
 };
 
+/**
+ * The puzzle panel. It owns everything that needs the animation library, so
+ * the decoder can load this module only once there is a result to show.
+ */
 export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <HatchDefs />
+      <Junction analysis={analysis} />
+    </MotionConfig>
+  );
+}
+
+function Junction({ analysis }: { analysis: DeletionAnalysis }) {
   const reduceMotion = useReducedMotion() ?? false;
   const [containerRef, width] = useElementWidth<HTMLDivElement>();
   const [stage, setStage] = useState<Stage>(reduceMotion ? "after" : "before");
@@ -375,7 +388,7 @@ function MoreTile({ count }: { count: number }) {
 }
 
 /** Shared SVG pattern for deleted tiles; rendered once per page. */
-export function DeletedHatchDefs() {
+function HatchDefs() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true">
       <defs>
