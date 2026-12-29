@@ -6,36 +6,16 @@
 
 ## Tech Stack
 
-- **Framework**: Next.js 16.1.2 (App Router)
-- **Language**: TypeScript 5
-- **UI Library**: React 19.2.3
-- **UI Primitives**: shadcn/ui (built on Radix UI)
-- **Styling**: Tailwind CSS 4 (via PostCSS)
-- **Typography**: Geist font family (Geist Sans & Geist Mono)
-- **Animation**: framer-motion _(Critical Dependency)_
-  - Must be used for Layout Animations (`<motion.div layout>`) when exons disappear
-  - Use Spring Physics (e.g., `type: "spring", stiffness: 300, damping: 30`) for a "tactile, magnetic" feel
-- **Gestures** _(Optional)_: @use-gesture/react (for drag interactions in Story Mode)
-- **Linting**: ESLint 9 with Next.js Core Web Vitals and TypeScript configs
+- **Framework**: Next.js 16 (App Router, React Compiler), statically prerendered
+- **Language**: TypeScript 7 (strict, `noUncheckedIndexedAccess`)
+- **UI Library**: React 19
+- **Styling**: Tailwind CSS 4; design tokens (colours, radii, shadows) in `src/app/globals.css`, light and dark themes via `next-themes`
+- **UI Primitives**: small hand-written components in `src/components/ui/` in the shadcn style (`cva` + `cn`). Do not add a heavy component library (MUI, Chakra, AntD).
+- **Typography**: Geist Sans and Geist Mono via the `geist` package (no network fetch at build)
+- **Animation**: `motion` (import from `motion/react`). Must honour reduced-motion.
+- **Linting/Formatting**: Biome
+- **Testing**: Vitest + Testing Library
 - **Package Manager**: npm
-
-### shadcn/ui Rationale
-
-**Why shadcn/ui over traditional component libraries (MUI, AntD, Chakra)?**
-
-| Requirement                   | shadcn/ui Advantage                                                                                                                                                                        |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Ownership & Customization** | Components are copied into codebase (`components/ui/`), not imported from `node_modules`. Critical for Dual-Mode UI where Clinical and Story modes require radically different aesthetics. |
-| **Accessibility (A11y)**      | Built on Radix UI primitives with medical-grade accessibility: screen reader support, keyboard navigation, focus management—strict requirement for health-related tools.                   |
-| **Tech Stack Alignment**      | Native Tailwind CSS integration, zero runtime styling overhead, optimal Next.js performance.                                                                                               |
-| **No Framework Lock-in**      | Unlike MUI/Chakra themes, we can restyle components for "Medical Blueprint" vs "Toy Train" modes without fighting framework overrides.                                                     |
-
-**Agent Constraints:**
-
-- Initialize via: `npx shadcn@latest init`
-- Install components individually: `npx shadcn@latest add <component>`
-- Components install to: `components/ui/`
-- **Do NOT** introduce conflicting heavy libraries (Material UI, Chakra, AntD)
 
 ## Project Conventions
 
@@ -61,19 +41,16 @@
 - **Images**: next/image for optimized image handling
 - **Metadata**: Export `metadata` object for SEO
 
-#### Visualizer Architecture (The Renderer Pattern)
+#### Layering
 
-To de-risk visual quality and allow for future enhancements (e.g., moving to WebGL/Canvas), the application must strictly separate logic from rendering:
+| Layer        | Location                    | Responsibility                                                                                   |
+| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Reference**| `src/lib/dmd/reference.generated.ts` | Exon coordinates and sequence, generated from NCBI. Never edited by hand.               |
+| **Domain**   | `src/lib/dmd/`              | Pure functions: `analyseDeletion`, `readJunction`, `interpret`. No React, no DOM.                |
+| **State**    | `src/hooks/use-deletion-param.ts` | The chosen deletion lives in the URL (`?del=45-50`).                                        |
+| **UI**       | `src/components/decoder/`   | One component per visualisation; they render what the domain returns and calculate nothing medical. |
 
-| Layer               | Component             | Responsibility                                                             |
-| ------------------- | --------------------- | -------------------------------------------------------------------------- |
-| **Logic Layer**     | `useDmdLogic` (Hook)  | Returns pure data arrays. Has no knowledge of the UI.                      |
-| **Container Layer** | `VisualizerContainer` | Handles "Active Focus" (auto-scrolling to deletion site) and layout state. |
-| **Renderer Layer**  | `SvgRenderer`         | Pure presentation component. Receives data and renders SVG nodes.          |
-
-**Constraint**: Do not mix calculation logic into the renderer.
-
-**Goal**: This separation ensures we can swap `SvgRenderer` for `CanvasRenderer` in the future without rewriting the core application.
+**Constraint**: Do not put genetic or medical logic in components, and do not put wording about outcomes anywhere except `interpretation.ts`.
 
 ### Testing Strategy
 
@@ -104,64 +81,66 @@ The **DMD gene** encodes the Dystrophin protein. The gene works like a sentence 
 
 ### The Logic of "Phasing"
 
-Each exon ends with a specific number of "leftover" nucleotides, called the **Phase** (based on intron boundary class: 0, 1, or 2).
+A boundary between two exons falls either between two codons or part-way through one. The
+**phase** records where: an exon's end phase is the number of nucleotides of an unfinished
+codon it carries at its end (0, 1 or 2), and its start phase is the number of nucleotides
+of the current codon that earlier exons already supplied.
 
-| Phase | Meaning                                        | Clinical Shape            | Child-Friendly Shape |
-| ----- | ---------------------------------------------- | ------------------------- | -------------------- |
-| **0** | Exon ends with a complete codon (0 leftovers)  | Flat / Vertical Line `\|` | Magnet (flat plates) |
-| **1** | Exon ends with 1 nucleotide of the next codon  | Chevron OUT (pointed `>`) | Hook (extends out)   |
-| **2** | Exon ends with 2 nucleotides of the next codon | Chevron IN (notched `<`)  | Loop (hole for hook) |
+| End phase | Meaning                                  | Tile edge (right) | Next exon's left edge |
+| --------- | ---------------------------------------- | ----------------- | --------------------- |
+| **0**     | Ends on a complete codon                 | Flat              | Flat                  |
+| **1**     | Ends one nucleotide into a codon         | Point             | Notch                 |
+| **2**     | Ends two nucleotides into a codon        | Notch             | Point                 |
 
-> **Note**: The "Start" of a Phase 1 Exon is the visual inverse (a notch) to receive the previous Phase 1 (point).
+### The Connectivity Rule
 
-### The Connectivity Rule ("The Math")
+Two exons join without disturbing the frame exactly when the first one's end phase equals
+the second one's start phase. Equivalently, a deletion is in-frame when the number of coding
+nucleotides removed is a multiple of three.
 
-For two exons to connect successfully (**In-Frame**), the **End Phase** of the first exon must match the **Start Phase** of the second exon.
+### What the rule does and does not say
+
+| Frame        | Protein outcome                                              | Usually associated with |
+| ------------ | ------------------------------------------------------------ | ----------------------- |
+| Out-of-frame | Premature stop; little or no dystrophin                      | Duchenne (DMD)          |
+| In-frame     | Shorter dystrophin with both ends intact                     | Becker (BMD)            |
+
+This is a rule of thumb that holds in roughly nine cases out of ten (Aartsma-Rus et al.,
+2006). The app must never present it as a diagnosis. Known exceptions include out-of-frame
+deletions that are milder than predicted (e.g. exons 3-7), in-frame deletions that are more
+severe (very large ones, or those affecting the ends of the protein), and in-frame deletions
+whose join creates a stop codon (e.g. exons 51-58). Deletions that include exon 1 or exon 79
+have no junction, so no frame prediction is made.
+
+### Phase Calculation
+
+**Do not guess phases or type in exon lengths.** They are derived from the coding (c.)
+coordinates in NCBI RefSeq NM_004006.3:
 
 ```typescript
-// Pseudocode
-if (LeftExon.EndPhase === RightExon.StartPhase) {
-  // MATCH → Becker (BMD)
-} else {
-  // MISMATCH → Duchenne (DMD)
-}
+startPhase = (codingStart - 1) % 3;
+endPhase = codingEnd % 3;
 ```
 
-### Diagnosis Classification
-
-| Result             | Frame Status            | Protein Outcome                                          | Severity |
-| ------------------ | ----------------------- | -------------------------------------------------------- | -------- |
-| **Duchenne (DMD)** | Out-of-Frame (Mismatch) | Production stops immediately → Non-functional Dystrophin | Severe   |
-| **Becker (BMD)**   | In-Frame (Match)        | Production continues → Shorter but functional Dystrophin | Milder   |
-
-### Phase Calculation Algorithm
-
-**Do not guess phases.** They are mathematically derived from Exon Length (number of base pairs).
-
-```typescript
-// Formula
-Next_Start_Phase = (Current_Start_Phase + Length_of_Current_Exon) % 3
-
-// Starting Point
-Exon 1 always starts at Phase 0
-```
+Only the coding part of an exon counts. Exon 1 contributes 31 coding nucleotides (the rest
+is 5' UTR), so it ends at phase 1; exon 79 contributes 12 (the rest is 3' UTR).
 
 ### Validation Test Cases (Medical Truths)
 
-These immutable medical facts must be used to verify algorithm correctness:
-
-| Deletion      | Expected Diagnosis | Reason                                                                              |
-| ------------- | ------------------ | ----------------------------------------------------------------------------------- |
-| **Del 45-50** | Duchenne           | Exon 44 ends Phase 1; Exon 51 starts Phase 2 → **Mismatch**                         |
-| **Del 45-47** | Becker             | Exon 44 ends Phase 1; Exon 48 starts Phase 1 → **Match**                            |
-| **Del 51**    | Duchenne           | Exon 50 ends Phase 2; Exon 52 starts Phase 0 → **Mismatch** (calculate dynamically) |
+| Deletion      | Frame        | Why                                                         |
+| ------------- | ------------ | ----------------------------------------------------------- |
+| **Del 45-50** | Out-of-frame | 871 nucleotides removed (remainder 1). Exon 44 ends phase 0; exon 51 starts phase 1. |
+| **Del 45-47** | In-frame     | 474 nucleotides removed (158 codons). Exon 44 ends phase 0; exon 48 starts phase 0. |
+| **Del 51**    | Out-of-frame | 233 nucleotides removed (remainder 2). Exon 50 ends phase 1; exon 52 starts phase 0. |
+| **Del 51-58** | In-frame, but truncated | 1,359 nucleotides removed (453 codons), yet the hybrid codon at the join is a stop codon. |
 
 ## Important Constraints
 
 - **Accuracy**: Medical/genetic calculations must be mathematically correct—no guessing
 - **Accessibility**: Visualizations must be understandable by non-medical families
 - **Offline-First**: No external API dependencies; all logic runs client-side
-- **Child-Friendly Mode**: Support simplified visual metaphors for younger audiences
+- **Neutral presentation**: Outcomes are not colour-coded as good or bad; they are distinguished by wording and shape
+- **Not a diagnosis**: All outcome wording says "usually associated with" and lives in `interpretation.ts`
 
 ## External Dependencies
 
