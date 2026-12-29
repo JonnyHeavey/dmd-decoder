@@ -44,7 +44,7 @@ export function Decoder() {
               href="/about#limits"
               className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-border-strong hover:text-foreground"
             >
-              Whole-exon deletions only
+              Limits of this tool
             </Link>
           }
         />
