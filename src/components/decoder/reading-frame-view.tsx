@@ -106,50 +106,69 @@ function Reading({
           className="relative grid w-max min-w-full gap-y-1"
           style={{ gridTemplateColumns: `repeat(${columns}, ${CELL_PX}px)` }}
         >
-          {/* The join: a line between the last upstream and first downstream letter */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 border-l border-dashed border-foreground/40"
-            style={{ left: -firstColumn * CELL_PX }}
-          />
+          {/* The join: a line between the last upstream and first downstream letter,
+              drawn beside each row's labels and letters but not its heading. */}
+          {[2, 5].map((row) => (
+            <div
+              key={row}
+              aria-hidden="true"
+              className="pointer-events-none -my-0.5 border-l border-dashed border-foreground/40"
+              style={{ gridColumn: -firstColumn + 1, gridRow: `${row} / span 2` }}
+            />
+          ))}
 
           <RowLabel columns={columns} row={1}>
-            In the healthy gene, exon {downstream.number} is read like this
+            Unchanged gene
           </RowLabel>
+          <SideLabels
+            row={2}
+            before={-firstColumn}
+            columns={columns}
+            left={`end of exon ${downstream.number - 1}`}
+            leftClassName="text-subtle-foreground"
+            right={`start of exon ${downstream.number}`}
+          />
           {normal.map((codon) => (
             <CodonCell
               key={codon.bases[0].position}
               codon={codon}
-              style={{ gridColumn: span(codon, "normal"), gridRow: 2 }}
+              style={{ gridColumn: span(codon, "normal"), gridRow: 3 }}
               sideOf={sideOf}
               showAminoAcid={showAminoAcids}
             />
           ))}
-          {continues ? <Ellipsis column={letterColumns + 1} row={2} /> : null}
+          {continues ? <Ellipsis column={letterColumns + 1} row={3} /> : null}
 
-          <RowLabel columns={columns} row={3} className="mt-5">
-            After the deletion, exon {upstream.number} runs straight into exon{" "}
-            {downstream.number}
+          <RowLabel columns={columns} row={4} className="mt-5">
+            After the deletion
           </RowLabel>
+          <SideLabels
+            row={5}
+            before={-firstColumn}
+            columns={columns}
+            left={`end of exon ${upstream.number}`}
+            leftClassName="text-upstream"
+            right={`start of exon ${downstream.number}`}
+          />
           {spliced.map((codon, index) => (
             <CodonCell
               key={codon.bases[0].position}
               codon={codon}
-              style={{ gridColumn: span(codon, "spliced"), gridRow: 4 }}
+              style={{ gridColumn: span(codon, "spliced"), gridRow: 6 }}
               sideOf={sideOf}
               showAminoAcid={showAminoAcids}
               misread={shifted && index >= joinIndex}
             />
           ))}
-          {continues ? <Ellipsis column={letterColumns + 1} row={4} /> : null}
+          {continues ? <Ellipsis column={letterColumns + 1} row={6} /> : null}
 
           {/* What the second row shows, marked on the row itself */}
           {shifted && misreadFrom && misreadCount > 0 ? (
             <div
-              className="mx-px mt-1 border-t-2 border-foreground pt-1 text-[11px] leading-tight font-medium whitespace-nowrap"
+              className="mx-[2.5px] mt-1 border-t-2 border-foreground pt-1 text-[11px] leading-tight font-medium whitespace-nowrap"
               style={{
                 gridColumn: `${start(misreadFrom, "spliced")} / span ${misreadCount * 3}`,
-                gridRow: 5,
+                gridRow: 7,
               }}
             >
               wrong words
@@ -157,8 +176,8 @@ function Reading({
           ) : null}
           {stopCodon ? (
             <div
-              className="mx-px mt-1 rounded-[4px] bg-foreground py-0.5 text-center font-mono text-[10.5px] leading-4 font-semibold tracking-wide text-background"
-              style={{ gridColumn: span(stopCodon, "spliced"), gridRow: 5 }}
+              className="mx-[2.5px] mt-1 rounded-[4px] bg-foreground py-0.5 text-center font-mono text-[10.5px] leading-4 font-semibold tracking-wide text-background"
+              style={{ gridColumn: span(stopCodon, "spliced"), gridRow: 7 }}
             >
               STOP
             </div>
@@ -193,8 +212,8 @@ function Reading({
           <>
             <strong className="font-medium">Same letters, same grouping.</strong>{" "}
             <span className="text-muted-foreground">
-              Each word of exon {downstream.number} is read exactly as in the healthy
-              gene, and the message carries on to its normal end.
+              Each word of exon {downstream.number} is read exactly as in the unchanged
+              gene, and the instructions carry on to their normal end.
             </span>
           </>
         )}
@@ -205,11 +224,9 @@ function Reading({
         <Swatch className="bg-downstream-soft text-downstream">
           Exon {downstream.number}
         </Swatch>
-        {normal[0]?.bases.some((base) => sideOf(base) === "removed") ? (
-          <Swatch className="bg-surface-muted text-subtle-foreground">
-            Exon {downstream.number - 1} (deleted)
-          </Swatch>
-        ) : null}
+        <Swatch className="bg-surface-muted text-subtle-foreground">
+          Exon {downstream.number - 1} (deleted)
+        </Swatch>
         <span className="flex items-center gap-1.5">
           <span
             className="h-3.5 border-l border-dashed border-foreground/50"
@@ -254,6 +271,45 @@ function RowLabel({
     >
       {children}
     </p>
+  );
+}
+
+/**
+ * Names the exon on each side of the join, directly above its letters. The
+ * left side differs between the two rows; the right side is the same exon.
+ */
+function SideLabels({
+  row,
+  before,
+  columns,
+  left,
+  leftClassName,
+  right,
+}: {
+  row: number;
+  /** Letter columns to the left of the join. */
+  before: number;
+  columns: number;
+  left: string;
+  leftClassName: string;
+  right: string;
+}) {
+  const labelClass = "flex text-[11px] leading-tight font-medium whitespace-nowrap";
+  return (
+    <>
+      <span
+        className={cn(labelClass, "justify-end pr-1.5", leftClassName)}
+        style={{ gridColumn: `1 / span ${before}`, gridRow: row }}
+      >
+        {left}
+      </span>
+      <span
+        className={cn(labelClass, "pl-1.5 text-downstream")}
+        style={{ gridColumn: `${before + 1} / span ${columns - before}`, gridRow: row }}
+      >
+        {right}
+      </span>
+    </>
   );
 }
 
@@ -307,7 +363,8 @@ function CodonCell({
 }) {
   const stop = isStop(codon.translation);
   return (
-    <div style={style} className="px-px">
+    // The padding is the visible gap between words, in both rows.
+    <div style={style} className="px-[2.5px]">
       <div
         className={cn(
           "relative flex overflow-hidden rounded-[5px]",
@@ -315,7 +372,7 @@ function CodonCell({
           "after:pointer-events-none after:absolute after:inset-0 after:rounded-[5px] after:border",
           stop || misread
             ? "after:border-2 after:border-foreground"
-            : "after:border-foreground/10",
+            : "after:border-foreground/30",
         )}
       >
         {codon.bases.map((base) => (

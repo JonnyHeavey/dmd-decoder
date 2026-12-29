@@ -21,6 +21,12 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-1">
           <Link
+            href="/key-terms"
+            className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Key terms
+          </Link>
+          <Link
             href="/about"
             className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >

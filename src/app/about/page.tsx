@@ -77,13 +77,24 @@ export default function About() {
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-pretty text-muted-foreground">
           DMD Decoder is an educational aid for understanding a genetic report that
-          describes a deletion of exons in the DMD gene. It shows what the deletion does
-          to the gene’s reading frame and what that usually means for the dystrophin
-          protein.
+          describes a deletion of exons in the DMD gene. It shows what the deletion
+          usually means for the dystrophin protein, and why.
         </p>
         <p className="mt-3 text-[17px] leading-relaxed text-pretty text-muted-foreground">
           It does not give medical advice. Please talk to your neuromuscular team or a
           genetic counsellor about what a result means for you or your child.
+        </p>
+        <p className="mt-3 text-[17px] leading-relaxed text-pretty text-muted-foreground">
+          If you notice a mistake or something unclear, please{" "}
+          <a
+            href="https://github.com/JonnyHeavey/dmd-decoder/issues"
+            target="_blank"
+            rel="noreferrer"
+            className={linkClass}
+          >
+            open an issue on GitHub
+          </a>
+          .
         </p>
         <Link href="/" className={`${linkClass} mt-5 inline-block text-[15px]`}>
           ← Back to the tool

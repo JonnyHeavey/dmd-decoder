@@ -10,24 +10,33 @@ function visit(search: string) {
 describe("Decoder", () => {
   beforeEach(() => visit(""));
 
-  it("explains the idea before a deletion is chosen", () => {
+  it("shows only the tool before a deletion is chosen", () => {
     render(<Decoder />);
-    expect(screen.getByRole("heading", { name: "The idea in one minute" })).toBeVisible();
-    expect(screen.queryByText(/Step 1/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Which exons are deleted?" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("heading", { name: /^Why this/ })).not.toBeInTheDocument();
   });
 
-  it("keeps the explainer within reach, folded away, once a result is showing", async () => {
-    const user = userEvent.setup();
-    visit("?del=45-50");
+  it("gives the outcome first, in plain words and as a picture, then the reasons", () => {
+    visit("?del=45-47");
     render(<Decoder />);
+    const result = screen
+      .getByRole("heading", { name: "In-frame deletion" })
+      .closest("section");
+    if (!result) throw new Error("result missing");
 
+    expect(within(result).getByText(/usually still made, but shorter/)).toBeVisible();
+    expect(within(result).getAllByText("Full-length dystrophin")[0]).toBeVisible();
+    expect(within(result).getByText("Expected with this deletion")).toBeVisible();
+    // The reasoning lives below, not in the result.
+    expect(within(result).queryByText(/three-letter words/)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "The idea in one minute" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("Remove a whole word")).not.toBeVisible();
-
-    await user.click(screen.getByText("New to this?"));
-    expect(screen.getByText("Remove a whole word")).toBeVisible();
+      screen.getByRole("heading", { name: "Why this is an in-frame deletion" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/exactly 158 three-letter words, with nothing left over/),
+    ).toBeVisible();
   });
 
   it("puts the not-a-diagnosis caveat with the result", () => {
@@ -55,7 +64,7 @@ describe("Decoder", () => {
   it("ignores a nonsense URL parameter", () => {
     visit("?del=banana");
     render(<Decoder />);
-    expect(screen.getByRole("heading", { name: "The idea in one minute" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: /^Why this/ })).not.toBeInTheDocument();
   });
 
   it("analyses an example and writes it to the URL", async () => {
@@ -64,10 +73,16 @@ describe("Decoder", () => {
 
     await user.click(screen.getByRole("button", { name: "45–47" }));
 
-    expect(screen.getByRole("heading", { name: "In-frame deletion" })).toBeVisible();
+    expect(
+      screen.getByRole("heading", {
+        name: "In-frame deletion",
+      }),
+    ).toBeVisible();
     expect(window.location.search).toBe("?del=45-47");
-    expect(screen.getByText("158 words")).toBeVisible();
-    expect(screen.getByText("nothing left over")).toBeVisible();
+    expect(screen.getByText(/usually still made, but shorter/)).toBeVisible();
+    expect(
+      screen.getByText(/exactly 158 three-letter words, with nothing left over/),
+    ).toBeVisible();
   });
 
   it("analyses typed exon numbers once typing pauses", async () => {
@@ -77,7 +92,9 @@ describe("Decoder", () => {
     await user.type(screen.getByLabelText("First deleted exon"), "51");
 
     expect(
-      await screen.findByRole("heading", { name: "Out-of-frame deletion" }),
+      await screen.findByRole("heading", {
+        name: "Out-of-frame deletion",
+      }),
     ).toBeVisible();
     expect(window.location.search).toBe("?del=51");
   });
@@ -130,7 +147,7 @@ describe("Decoder", () => {
 
     const step2 = () => {
       const step = screen
-        .getByRole("heading", { name: "How the message is read" })
+        .getByRole("heading", { name: "How the letters are read at the join" })
         .closest("section");
       if (!step) throw new Error("step 2 missing");
       return within(step);
@@ -139,9 +156,8 @@ describe("Decoder", () => {
     it("shows the real letters at the join, marked wrong up to the stop signal", async () => {
       visit("?del=45-50");
       render(<Decoder />);
-      expect(
-        await step2().findByText(/exon 44 runs straight into exon 51/),
-      ).toBeVisible();
+      expect(await step2().findByText("end of exon 44")).toBeVisible();
+      expect(step2().getByText("end of exon 50")).toBeVisible();
       expect(step2().getByText("wrong words")).toBeVisible();
       expect(step2().getByText("Same letters, grouped differently.")).toBeVisible();
     });
@@ -167,15 +183,61 @@ describe("Decoder", () => {
     });
   });
 
+  it("says what the map colours mean", () => {
+    render(<Decoder />);
+    expect(
+      screen.getByText(/coloured by the part of dystrophin each one codes for/),
+    ).toBeVisible();
+    expect(screen.getByText("Membrane anchor")).toBeVisible();
+  });
+
+  it("leads the reasons with the sum, leaves the teaching to the key terms page, and ends by pointing to support", () => {
+    visit("?del=45-50");
+    render(<Decoder />);
+    expect(screen.queryByText(/three letters at a time/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/290 three-letter words with 1 letter left over/),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "support organisations" })).toHaveAttribute(
+      "href",
+      "/about#support",
+    );
+  });
+
+  it("says the tool only covers whole-exon deletions, at the input", () => {
+    render(<Decoder />);
+    expect(
+      screen.getByRole("link", { name: "Whole-exon deletions only" }),
+    ).toHaveAttribute("href", "/about#limits");
+  });
+
+  it("reassures when a prediction might not match a diagnosis", () => {
+    visit("?del=45-50");
+    render(<Decoder />);
+
+    expect(
+      screen.getByText(/does not match the diagnosis you have been given/),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(/Both are muscle-weakening conditions/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not talk about matching a diagnosis when it names no condition", () => {
+    visit("?del=1-3");
+    render(<Decoder />);
+    expect(screen.queryByText(/does not match the diagnosis/)).not.toBeInTheDocument();
+  });
+
   it("starts with the plain picture and reveals detail on request", async () => {
     const user = userEvent.setup();
     visit("?del=45-47");
     render(<Decoder />);
 
-    // Step 3: exact positions are behind "Show the numbers".
+    // Exact positions are behind "More about the protein".
     const figure = screen.getByText(/positions 2,147–2,304/);
     expect(figure).not.toBeVisible();
-    await user.click(screen.getByText("Show the numbers"));
+    await user.click(screen.getByText("More about the protein"));
     expect(figure).toBeVisible();
   });
 
@@ -185,6 +247,6 @@ describe("Decoder", () => {
     expect(
       screen.getByRole("heading", { name: "Reading-frame rule does not apply" }),
     ).toBeVisible();
-    expect(screen.queryByText(/Step 1/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^Why this/ })).not.toBeInTheDocument();
   });
 });

@@ -14,6 +14,8 @@ export type RegionId = "actin-binding" | "rod" | "cysteine-rich" | "c-terminal";
 export interface ProteinRegion {
   readonly id: RegionId;
   readonly name: string;
+  /** Everyday label for places where the technical name would get in the way. */
+  readonly plainName: string;
   /** One-line plain-language description of what the region does. */
   readonly role: string;
   /** First and last amino acid, 1-based inclusive. */
@@ -25,6 +27,7 @@ export const PROTEIN_REGIONS: readonly ProteinRegion[] = [
   {
     id: "actin-binding",
     name: "Actin-binding end",
+    plainName: "Scaffold-gripping end",
     role: "Grips the muscle cell's internal scaffolding (actin).",
     from: 1,
     to: 240,
@@ -32,6 +35,7 @@ export const PROTEIN_REGIONS: readonly ProteinRegion[] = [
   {
     id: "rod",
     name: "Central rod",
+    plainName: "Middle rod",
     role: "A long, flexible middle section made of 24 repeating units.",
     from: 241,
     to: 3054,
@@ -39,6 +43,7 @@ export const PROTEIN_REGIONS: readonly ProteinRegion[] = [
   {
     id: "cysteine-rich",
     name: "Dystroglycan-binding region",
+    plainName: "Membrane anchor",
     role: "Anchors the protein to the muscle cell's outer membrane.",
     from: 3055,
     to: 3364,
@@ -46,6 +51,7 @@ export const PROTEIN_REGIONS: readonly ProteinRegion[] = [
   {
     id: "c-terminal",
     name: "C-terminal end",
+    plainName: "Tail end",
     role: "Connects to partner proteins at the membrane.",
     from: 3365,
     to: PROTEIN_LENGTH,

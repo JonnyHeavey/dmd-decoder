@@ -152,17 +152,25 @@ describe("readJunction", () => {
     expect(reading.spliced).toHaveLength(3 + 8 + 1);
   });
 
-  it("shows the downstream exon as normally read, including the split codon", () => {
+  it("shows the unchanged gene either side of where the downstream exon starts", () => {
     const reading = readJunction(analyseDeletion({ start: 45, end: 50 }));
     // Exon 51 starts one letter into a codon: that letter belongs to exon 50.
-    expect(reading?.normal[0]?.bases.map((b) => b.exon)).toEqual([50, 51, 51]);
+    if (!reading) throw new Error("expected a junction");
+    const { normal, joinIndex } = reading;
+    expect(normal[joinIndex]?.bases.map((b) => b.exon)).toEqual([50, 51, 51]);
+    // Before it: the same number of words as the spliced row, from the end of
+    // the deleted exons.
+    expect(normal).toHaveLength(reading.spliced.length);
+    expect(normal.slice(0, joinIndex).flatMap((c) => c.bases.map((b) => b.exon))).toEqual(
+      Array(joinIndex * 3).fill(50),
+    );
   });
 
   it("in-frame: the downstream exon is read exactly as normal", () => {
     const reading = readJunction(analyseDeletion({ start: 45, end: 47 }));
     if (!reading) throw new Error("expected a junction");
     const after = reading.spliced.slice(reading.joinIndex).map(letters);
-    expect(after).toEqual(reading.normal.map(letters));
+    expect(after).toEqual(reading.normal.slice(reading.joinIndex).map(letters));
     expect(reading.spliced.some((c) => isStop(c.translation))).toBe(false);
   });
 

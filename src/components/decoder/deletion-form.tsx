@@ -136,8 +136,7 @@ export function DeletionForm({ deletion, onChange }: DeletionFormProps) {
       </div>
 
       <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
-        Reports write this as, for example, “deletion of exons 45–50”. For a single exon,
-        fill in just the first box.
+        For a single exon, fill in just the first box.
       </p>
 
       <p

@@ -22,6 +22,14 @@ export function SiteFooter() {
           <Link href="/about#support" className={linkClass}>
             Support
           </Link>
+          <a
+            href="https://github.com/JonnyHeavey/dmd-decoder/issues"
+            target="_blank"
+            rel="noreferrer"
+            className={linkClass}
+          >
+            Report a problem
+          </a>
         </nav>
       </div>
     </footer>

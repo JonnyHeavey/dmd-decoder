@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · DMD Decoder",
   },
   description:
-    "See what an exon deletion in the DMD gene does to the reading frame and to dystrophin, explained visually for families living with Duchenne or Becker muscular dystrophy.",
+    "See what an exon deletion in the DMD gene usually means for dystrophin, and why, explained visually for families living with Duchenne or Becker muscular dystrophy.",
 };
 
 export const viewport: Viewport = {

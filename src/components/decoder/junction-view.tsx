@@ -1,8 +1,8 @@
 "use client";
 
 import { Link2, RotateCcw, Unlink2 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useElementWidth } from "@/hooks/use-element-width";
 import type { DeletionAnalysis } from "@/lib/dmd/analysis";
@@ -74,13 +74,16 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
   const [run, setRun] = useState(0);
   const [showCounts, setShowCounts] = useState(false);
 
-  // Show the intact gene briefly, then take the exons out.
+  // Show the intact gene briefly, then take the exons out. Wait until the step
+  // is actually on screen, or the animation plays where nobody is looking.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(stageRef, { once: true, amount: 0.6 });
   // biome-ignore lint/correctness/useExhaustiveDependencies: `run` restarts the sequence on replay.
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !inView) return;
     const timer = setTimeout(() => setStage("after"), PAUSE_BEFORE_MS);
     return () => clearTimeout(timer);
-  }, [reduceMotion, run]);
+  }, [reduceMotion, run, inView]);
 
   const { upstream, downstream, deletion } = analysis;
   const inFrame = analysis.outcome === "in-frame";
@@ -157,141 +160,142 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
         )}
       </div>
 
-      <div ref={containerRef} className="w-full">
-        {width === null ? (
-          <div style={{ height: viewHeight }} />
-        ) : (
-          <svg
-            viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-            width={viewWidth}
-            height={viewHeight}
-            className="mx-auto block h-auto max-w-full overflow-visible"
-            role="img"
-            aria-label={
-              upstream && downstream
-                ? `Exon ${upstream.number} and exon ${downstream.number} ${inFrame ? "fit together" : "do not fit together"} once ${describeDeletion(deletion)} ${deletion.start === deletion.end ? "is" : "are"} removed.`
-                : `${describeDeletion(deletion)} removed.`
-            }
-          >
-            {/* Bracket and label over the deleted exons */}
-            <motion.g
-              initial={false}
-              animate={{ opacity: after ? 0 : 1 }}
-              transition={{ duration: 0.3 }}
+      <div ref={stageRef}>
+        <div ref={containerRef} className="w-full">
+          {width === null ? (
+            <div style={{ height: viewHeight }} />
+          ) : (
+            <svg
+              viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+              width={viewWidth}
+              height={viewHeight}
+              className="mx-auto block h-auto max-w-full overflow-visible"
+              role="img"
+              aria-label={
+                upstream && downstream
+                  ? `Exon ${upstream.number} and exon ${downstream.number} ${inFrame ? "fit together" : "do not fit together"} once ${describeDeletion(deletion)} ${deletion.start === deletion.end ? "is" : "are"} removed.`
+                  : `${describeDeletion(deletion)} removed.`
+              }
             >
-              <path
-                d={`M${deletedLeft} ${LABEL_SPACE - 6} v-6 h${deletedWidth} v6`}
-                className="fill-none stroke-foreground/40"
-                strokeWidth={1.25}
-              />
-              <text
-                x={deletedCentre}
-                y={LABEL_SPACE - 18}
-                textAnchor="middle"
-                className="fill-muted-foreground font-sans text-[11px] font-medium"
-              >
-                Deleted: {removedLabel}
-              </text>
-            </motion.g>
-
-            <g transform={`translate(${margin} ${LABEL_SPACE})`}>
-              {items.map((item, index) => {
-                const gone = after && item.role === "deleted";
-                return (
-                  <motion.g
-                    key={item.key}
-                    initial={false}
-                    animate={{
-                      x: index * PITCH + shift(item.role),
-                      y: gone ? -22 : 0,
-                      opacity: gone ? 0 : 1,
-                    }}
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : gone
-                          ? { duration: 0.45, ease: "easeIn" }
-                          : { ...SPRING, delay: after ? 0.4 : 0 }
-                    }
-                  >
-                    {item.kind === "exon" ? (
-                      <ExonTile item={item} showCount={showCounts} />
-                    ) : (
-                      <MoreTile count={item.count} />
-                    )}
-                  </motion.g>
-                );
-              })}
-            </g>
-
-            {/* The join itself: a closed seam when the edges fit, a marked gap when they do not */}
-            {upstream && downstream ? (
-              <motion.path
-                d={junctionGapPath(
-                  upstream.endPhase,
-                  downstream.startPhase,
-                  joinLeft,
-                  joinRight,
-                )}
-                transform={`translate(${margin} ${LABEL_SPACE})`}
-                initial={false}
-                animate={{ opacity: after ? 1 : 0 }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : { duration: 0.3, delay: after ? 1.05 : 0 }
-                }
-                className={
-                  inFrame
-                    ? "fill-foreground/70 stroke-foreground/70"
-                    : "fill-[url(#misfit-hatch)] stroke-foreground"
-                }
-                strokeWidth={inFrame ? 0.5 : 1.5}
-                strokeLinejoin="round"
-              />
-            ) : null}
-
-            {/* Verdict under the join */}
-            {upstream && downstream ? (
+              {/* Bracket and label over the deleted exons */}
               <motion.g
                 initial={false}
-                animate={{ opacity: after ? 1 : 0, y: after ? 0 : 6 }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : { duration: 0.35, delay: after ? 1.15 : 0 }
-                }
+                animate={{ opacity: after ? 0 : 1 }}
+                transition={{ duration: 0.3 }}
               >
                 <path
-                  d={`M${joinX} ${LABEL_SPACE + TILE.height + 6} v10`}
-                  className="stroke-foreground/50"
+                  d={`M${deletedLeft} ${LABEL_SPACE - 6} v-6 h${deletedWidth} v6`}
+                  className="fill-none stroke-foreground/40"
                   strokeWidth={1.25}
                 />
-                <foreignObject
-                  x={joinX - 110}
-                  y={LABEL_SPACE + TILE.height + 18}
-                  width={220}
-                  height={28}
+                <text
+                  x={deletedCentre}
+                  y={LABEL_SPACE - 18}
+                  textAnchor="middle"
+                  className="fill-muted-foreground font-sans text-[11px] font-medium"
                 >
-                  <div className="flex justify-center">
-                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-foreground px-2.5 text-[11.5px] font-medium whitespace-nowrap text-background">
-                      {inFrame ? (
-                        <Link2 className="size-3.5" />
-                      ) : (
-                        <Unlink2 className="size-3.5" />
-                      )}
-                      {inFrame
-                        ? "Edges fit: frame kept"
-                        : "Gap: edges don’t fit, frame shifted"}
-                    </span>
-                  </div>
-                </foreignObject>
+                  Deleted: {removedLabel}
+                </text>
               </motion.g>
-            ) : null}
-          </svg>
-        )}
-      </div>
 
+              <g transform={`translate(${margin} ${LABEL_SPACE})`}>
+                {items.map((item, index) => {
+                  const gone = after && item.role === "deleted";
+                  return (
+                    <motion.g
+                      key={item.key}
+                      initial={false}
+                      animate={{
+                        x: index * PITCH + shift(item.role),
+                        y: gone ? -22 : 0,
+                        opacity: gone ? 0 : 1,
+                      }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : gone
+                            ? { duration: 0.45, ease: "easeIn" }
+                            : { ...SPRING, delay: after ? 0.4 : 0 }
+                      }
+                    >
+                      {item.kind === "exon" ? (
+                        <ExonTile item={item} showCount={showCounts} />
+                      ) : (
+                        <MoreTile count={item.count} />
+                      )}
+                    </motion.g>
+                  );
+                })}
+              </g>
+
+              {/* The join itself: a closed seam when the edges fit, a marked gap when they do not */}
+              {upstream && downstream ? (
+                <motion.path
+                  d={junctionGapPath(
+                    upstream.endPhase,
+                    downstream.startPhase,
+                    joinLeft,
+                    joinRight,
+                  )}
+                  transform={`translate(${margin} ${LABEL_SPACE})`}
+                  initial={false}
+                  animate={{ opacity: after ? 1 : 0 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.3, delay: after ? 1.05 : 0 }
+                  }
+                  className={
+                    inFrame
+                      ? "fill-foreground/70 stroke-foreground/70"
+                      : "fill-[url(#misfit-hatch)] stroke-foreground"
+                  }
+                  strokeWidth={inFrame ? 0.5 : 1.5}
+                  strokeLinejoin="round"
+                />
+              ) : null}
+
+              {/* Verdict under the join */}
+              {upstream && downstream ? (
+                <motion.g
+                  initial={false}
+                  animate={{ opacity: after ? 1 : 0, y: after ? 0 : 6 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.35, delay: after ? 1.15 : 0 }
+                  }
+                >
+                  <path
+                    d={`M${joinX} ${LABEL_SPACE + TILE.height + 6} v10`}
+                    className="stroke-foreground/50"
+                    strokeWidth={1.25}
+                  />
+                  <foreignObject
+                    x={joinX - 140}
+                    y={LABEL_SPACE + TILE.height + 18}
+                    width={280}
+                    height={28}
+                  >
+                    <div className="flex justify-center">
+                      <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-foreground px-2.5 text-[11.5px] font-medium whitespace-nowrap text-background">
+                        {inFrame ? (
+                          <Link2 className="size-3.5" />
+                        ) : (
+                          <Unlink2 className="size-3.5" />
+                        )}
+                        {inFrame
+                          ? "Edges fit: words stay in step"
+                          : "Gap: edges don’t fit, words out of step"}
+                      </span>
+                    </div>
+                  </foreignObject>
+                </motion.g>
+              ) : null}
+            </svg>
+          )}
+        </div>
+      </div>
       <EdgeLegend showCounts={showCounts} onShowCounts={setShowCounts} />
     </div>
   );
@@ -452,7 +456,7 @@ function EdgeLegend({
       </ul>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <p className="max-w-xl text-xs leading-relaxed text-subtle-foreground">
-          The next exon’s left edge is cut to match, so neighbours in the healthy gene
+          The next exon’s left edge is cut to match, so neighbours in the unchanged gene
           always fit.
           {showCounts
             ? " The small number on each exon is how many letters (nucleotides) it contains."

@@ -4,6 +4,7 @@ import { PROTEIN_LENGTH } from "@/lib/dmd/gene";
 import { PROTEIN_REGIONS, type ProteinRegion } from "@/lib/dmd/protein";
 import { cn, formatNumber, plural } from "@/lib/utils";
 import { REGION_FILL } from "./gene-map";
+import type { ProteinDescription } from "./protein-description";
 
 const percent = (residues: number) => `${(residues / PROTEIN_LENGTH) * 100}%`;
 
@@ -48,11 +49,14 @@ function Bar({
 
 interface ProteinViewProps {
   analysis: DeletionAnalysis;
-  /** Exact figures behind the picture, shown only on request. */
-  figures: readonly (readonly [label: string, value: string])[];
+  description: ProteinDescription;
 }
 
-export function ProteinView({ analysis, figures }: ProteinViewProps) {
+/**
+ * The outcome as a picture: full-length dystrophin above what the deletion is
+ * expected to leave. Region names and exact figures are available on request.
+ */
+export function ProteinView({ analysis, description }: ProteinViewProps) {
   const { protein } = analysis;
   if (!protein) return null;
 
@@ -66,7 +70,7 @@ export function ProteinView({ analysis, figures }: ProteinViewProps) {
       <div className="space-y-5">
         <Bar
           label="Full-length dystrophin"
-          detail={`${formatNumber(PROTEIN_LENGTH)} amino acids`}
+          detail={`${formatNumber(PROTEIN_LENGTH)} building blocks (amino acids)`}
         >
           <div className="relative flex h-full w-full overflow-hidden rounded-md">
             <Segments from={1} to={PROTEIN_LENGTH} />
@@ -90,19 +94,21 @@ export function ProteinView({ analysis, figures }: ProteinViewProps) {
         )}
       </div>
 
-      <ul className="mt-5 grid gap-x-6 gap-y-2 border-t border-border pt-4 sm:grid-cols-2">
-        {PROTEIN_REGIONS.map((region) => (
-          <RegionKey key={region.id} region={region} />
-        ))}
-      </ul>
-
       <details className="group mt-4">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
           <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
-          Show the numbers
+          More about the protein
         </summary>
-        <dl className="mt-3 grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2">
-          {figures.map(([label, value]) => (
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
+          {description.summary}
+        </p>
+        <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          {PROTEIN_REGIONS.map((region) => (
+            <RegionKey key={region.id} region={region} />
+          ))}
+        </ul>
+        <dl className="mt-4 grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2">
+          {description.figures.map(([label, value]) => (
             <div
               key={label}
               className="flex justify-between gap-4 border-b border-border pb-2"
@@ -143,7 +149,7 @@ function ShortenedBar({
 
 /**
  * An early stop rarely leaves a stable, shorter protein: cells usually break
- * the message down. So the part the message still codes for is drawn faded
+ * the instructions down. So the part they still code for is drawn faded
  * and outlined, never as a solid bar that could be read as "58% of the
  * protein is made".
  */
@@ -179,10 +185,9 @@ function TruncatedBar({
         </div>
       </Bar>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        The faded section is what the message still spells out, up to the stop signal
-        after {formatNumber(protein.length)} of {formatNumber(PROTEIN_LENGTH)} amino
-        acids. It is drawn faded because cells usually break down a message that stops
-        early, rather than making a shorter protein from it.
+        The faded section is what the instructions still spell out, up to the stop signal.
+        It is drawn faded because cells usually destroy instructions that stop early,
+        rather than making a shorter protein from them.
       </p>
     </div>
   );
@@ -196,7 +201,8 @@ function RegionKey({ region }: { region: ProteinRegion }) {
         aria-hidden="true"
       />
       <span>
-        <span className="font-medium text-foreground">{region.name}.</span>{" "}
+        <span className="font-medium text-foreground">{region.plainName}</span>{" "}
+        <span className="text-subtle-foreground">({region.name.toLowerCase()}).</span>{" "}
         <span className="text-muted-foreground">{region.role}</span>
       </span>
     </li>

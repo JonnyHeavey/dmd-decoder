@@ -206,8 +206,9 @@ export interface JunctionReading {
   readonly upstream: Exon;
   readonly downstream: Exon;
   /**
-   * The downstream exon as it is read in the normal gene, starting with the
-   * codon that contains its first nucleotide.
+   * The unchanged gene over the same stretch, aligned with `spliced`: the end
+   * of the last deleted exon, then the downstream exon. The codon at
+   * `joinIndex` is the one containing the downstream exon's first nucleotide.
    */
   readonly normal: readonly Codon[];
   /**
@@ -286,9 +287,11 @@ export function readJunction(
   }
 
   const normal: Codon[] = [];
-  const normalFirst = Math.floor((downstream.codingStart - 1) / 3);
-  const normalCount = spliced.length - (joinCodon - firstCodon);
-  for (let c = normalFirst; c < normalFirst + normalCount; c++) {
+  // The unchanged gene over the same stretch: the same number of words before
+  // the downstream exon (the end of the deleted exons) and after its start.
+  const normalJoin = Math.floor((downstream.codingStart - 1) / 3);
+  const normalFirst = Math.max(0, normalJoin - (joinCodon - firstCodon));
+  for (let c = normalFirst; c < normalFirst + spliced.length; c++) {
     if (c * 3 + 3 > MESSAGE.length) break;
     normal.push(codon([c * 3 + 1, c * 3 + 2, c * 3 + 3]));
   }

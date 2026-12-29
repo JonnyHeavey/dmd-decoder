@@ -110,21 +110,23 @@ export function GeneMap({ deletion, onSelect }: GeneMapProps) {
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {PROTEIN_REGIONS.map((region) => (
-            <li
-              key={region.id}
-              className="flex items-center gap-1.5 text-xs text-muted-foreground"
-            >
-              <span
-                className={cn("size-2.5 rounded-[2px]", REGION_FILL[region.id])}
-                aria-hidden="true"
-              />
-              {region.name}
-            </li>
-          ))}
-        </ul>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {PROTEIN_REGIONS.map((region) => (
+              <li
+                key={region.id}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground"
+              >
+                <span
+                  className={cn("size-2.5 rounded-[2px]", REGION_FILL[region.id])}
+                  aria-hidden="true"
+                />
+                {region.plainName}
+              </li>
+            ))}
+          </ul>
+        </div>
         <p
           className="min-h-4 font-mono text-xs text-muted-foreground tabular-nums"
           aria-hidden="true"

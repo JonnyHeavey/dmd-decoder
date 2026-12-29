@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Decoder } from "@/components/decoder/decoder";
 
 export default function Home() {
@@ -11,8 +12,17 @@ export default function Home() {
           See what a DMD exon deletion means
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-pretty text-muted-foreground">
-          Enter the deleted exons from a genetic report and watch what happens to the
-          gene, to the message the cell reads, and to the dystrophin protein.
+          Enter the exons a genetic report says are deleted to see what that usually means
+          for dystrophin, and why.
+        </p>
+        <p className="mt-3 text-[15px] text-muted-foreground">
+          New to these terms?{" "}
+          <Link
+            href="/key-terms"
+            className="rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
+          >
+            See them explained
+          </Link>
         </p>
       </div>
       <Decoder />

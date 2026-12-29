@@ -2,14 +2,18 @@
 
 A small web tool that helps families make sense of a Duchenne or Becker muscular dystrophy
 genetic report. Enter the exons a report says are deleted (for example "deletion of exons
-45–50") and it shows, step by step:
+45–50") and it shows:
 
-1. **Do the ends still fit?** The exons either side of the deletion drawn as puzzle pieces
-   that either nest or do not.
-2. **How the message is read.** The real DNA letters at the new join, grouped into the
-   three-letter words the cell reads, up to the stop signal if the frame has shifted.
-3. **What this means for the protein.** Full-length dystrophin next to the shortened or
-   cut-off protein the deletion is expected to give.
+- **What it usually means.** The term a report uses (in-frame or out-of-frame), the
+  consequence in one plain sentence, and a picture of full-length dystrophin next to what the
+  deletion is expected to leave.
+- **Why.** First the exons either side of the deletion drawn as puzzle pieces that either
+  fit or leave a gap, then the real DNA letters at the new join, grouped into the
+  three-letter words the cell reads, up to the stop signal if they have fallen out of step.
+
+The tool assumes the reader knows the terms on their report. A separate page, **Key terms**,
+explains the gene, exons, how a gene is read, in-frame and out-of-frame, and the two
+conditions for anyone who does not.
 
 It is an educational aid, not a diagnostic tool. It applies the reading-frame rule, which
 describes what usually happens, and says so throughout.

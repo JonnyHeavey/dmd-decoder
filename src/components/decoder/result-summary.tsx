@@ -5,9 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeletionAnalysis } from "@/lib/dmd/analysis";
-import { type Interpretation, RULE_CAVEAT } from "@/lib/dmd/interpretation";
+import {
+  type Interpretation,
+  MISMATCH_NOTE,
+  RULE_CAVEAT,
+} from "@/lib/dmd/interpretation";
 import { describeDeletion } from "@/lib/dmd/parse";
-import { formatNumber } from "@/lib/utils";
+import { describeProtein } from "./protein-description";
+import { ProteinView } from "./protein-view";
 
 interface ResultSummaryProps {
   analysis: DeletionAnalysis;
@@ -15,15 +20,12 @@ interface ResultSummaryProps {
 }
 
 export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) {
-  const { removedNucleotides, remainder, upstream, downstream } = analysis;
-  const hasJunction = upstream !== null && downstream !== null;
-
   return (
     <section
       aria-labelledby="result-title"
       className="rounded-panel border border-border-strong bg-surface shadow-panel"
     >
-      <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
+      <div className="flex flex-col items-start gap-3 px-5 pt-5 sm:flex-row sm:justify-between sm:gap-4 sm:px-6 sm:pt-6">
         <div>
           <p className="font-mono text-[11px] font-medium tracking-wider text-subtle-foreground uppercase">
             Deletion of {describeDeletion(analysis.deletion)}
@@ -34,14 +36,27 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
           >
             {interpretation.verdict}
           </h2>
+          {interpretation.consequence ? (
+            <p className="mt-2 max-w-2xl text-[17px] leading-relaxed text-pretty">
+              {interpretation.consequence}
+            </p>
+          ) : null}
         </div>
         <CopyLinkButton />
       </div>
 
-      <div className="space-y-2 px-5 pt-3 pb-5 sm:px-6 sm:pb-6">
-        <p className="max-w-2xl leading-relaxed text-pretty text-muted-foreground">
-          {interpretation.frame}
-        </p>
+      {analysis.protein ? (
+        <div className="px-5 pt-6 sm:px-6">
+          <ProteinView analysis={analysis} description={describeProtein(analysis)} />
+        </div>
+      ) : null}
+
+      <div className="space-y-2 px-5 pt-5 pb-5 sm:px-6 sm:pb-6">
+        {interpretation.explanation ? (
+          <p className="max-w-2xl leading-relaxed text-pretty text-muted-foreground">
+            {interpretation.explanation}
+          </p>
+        ) : null}
         <p className="max-w-2xl leading-relaxed font-medium text-pretty">
           {interpretation.association}
         </p>
@@ -54,7 +69,7 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
           </p>
         ))}
         <p className="max-w-2xl border-l-2 border-border-strong pl-3 text-sm leading-relaxed text-pretty text-muted-foreground">
-          {RULE_CAVEAT}{" "}
+          {RULE_CAVEAT} {interpretation.typicalCondition ? `${MISMATCH_NOTE} ` : null}
           <Link
             href="/about#limits"
             className="rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
@@ -64,25 +79,6 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
         </p>
       </div>
 
-      <dl className="grid grid-cols-1 divide-y divide-border border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <Fact label="Letters removed" value={formatNumber(removedNucleotides)} />
-        <Fact
-          label="Divided into words of three"
-          value={`${formatNumber(Math.floor(removedNucleotides / 3))} words`}
-          detail={
-            remainder === 0
-              ? "nothing left over"
-              : `${remainder} ${remainder === 1 ? "letter" : "letters"} left over`
-          }
-        />
-        <Fact
-          label="New join"
-          value={
-            hasJunction ? `Exon ${upstream.number} → exon ${downstream.number}` : "None"
-          }
-          detail={hasJunction ? undefined : "no exon on one side"}
-        />
-      </dl>
       <p className="border-t border-border px-5 py-2.5 text-xs text-subtle-foreground sm:px-6">
         Worked out from the NCBI reference sequence for the DMD gene (NM_004006.3).{" "}
         <Link
@@ -93,30 +89,6 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
         </Link>
       </p>
     </section>
-  );
-}
-
-function Fact({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-}) {
-  return (
-    <div className="px-5 py-3.5 sm:px-6">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 font-mono text-[15px] font-medium tabular-nums">
-        {value}
-        {detail ? (
-          <span className="ml-2 font-sans text-xs font-normal text-muted-foreground">
-            {detail}
-          </span>
-        ) : null}
-      </dd>
-    </div>
   );
 }
 
