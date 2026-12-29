@@ -2,6 +2,13 @@
 
 This document tracks the planned OpenSpec changes for the DMD Decoder project, their dependencies, and implementation order.
 
+> **Note (2026-12-29):** The app was rebuilt on a new stack and architecture, and the gene
+> reference data was regenerated from NCBI after errors were found in the hand-typed exon
+> lengths. `openspec/project.md` and `openspec/specs/dmd-engine` describe the current system.
+> The other specs (`exon-visualizer`, `deletion-input`, `diagnosis-display`, `animation`) and
+> the phase descriptions below predate the rebuild and need syncing. The open change
+> `add-diagnosis-details` is largely covered by the new result, limits and sources sections.
+
 ## Current Status
 
 | Status         | Meaning                     |

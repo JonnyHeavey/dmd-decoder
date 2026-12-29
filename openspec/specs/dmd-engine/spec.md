@@ -1,197 +1,124 @@
 # dmd-engine Specification
 
 ## Purpose
-TBD - created by archiving change add-dmd-engine. Update Purpose after archive.
+
+Pure, UI-independent logic that works out what a deletion of whole exons does to the DMD
+reading frame and to the dystrophin protein. Lives in `src/lib/dmd/`.
+
 ## Requirements
-### Requirement: Exon Data Model
 
-The system SHALL maintain a data model representing all 79 exons of the DMD gene (Transcript NM_004006), where each exon has a unique number (1-79) and a verified base pair length.
+### Requirement: Reference Data
 
-#### Scenario: Exon data is available
+The system SHALL derive all exon boundaries and sequence from NCBI RefSeq NM_004006.3
+(Dp427m) using a generator script, and SHALL NOT contain hand-typed exon lengths.
 
-- **WHEN** the application loads
-- **THEN** all 79 exons are available with their correct base pair lengths from the verified DMD_EXON_LENGTHS array
+#### Scenario: Reference data is generated and checked
 
-#### Scenario: Exon lookup by number
+- **WHEN** `npm run generate:reference` runs
+- **THEN** it writes exon coding ranges, the coding sequence and the 3' UTR to `reference.generated.ts`
+- **AND** it fails if the record does not contain 79 contiguous exons and an 11,058-nucleotide coding sequence starting with ATG and ending with a stop codon
 
-- **WHEN** requesting exon data for a valid exon number (1-79)
-- **THEN** the system returns the exon's base pair length and calculated phases
+#### Scenario: Exon lookup
+
+- **WHEN** requesting exon N (1-79)
+- **THEN** the system returns its coding range in c. coordinates, coding length and phases
 
 ---
 
 ### Requirement: Phase Calculation
 
-The system SHALL calculate the start and end phase for each exon using modulo-3 arithmetic, where:
+The system SHALL derive each exon's phases from its position in the coding sequence:
+start phase = (first coding nucleotide - 1) mod 3, end phase = last coding nucleotide mod 3.
+Only the coding part of exon 1 (31 nucleotides from the ATG) and of exon 79 counts.
 
-- Exon 1 always starts at Phase 0
-- End Phase = (Start Phase + Base Pair Length) % 3
-- Next Exon's Start Phase = Previous Exon's End Phase
+#### Scenario: Known phases
 
-#### Scenario: First exon phase
-
-- **WHEN** calculating phases for Exon 1
-- **THEN** the start phase is 0
-- **AND** the end phase is (0 + 104) % 3 = 2
-
-#### Scenario: Subsequent exon phases
-
-- **WHEN** calculating phases for Exon N (where N > 1)
-- **THEN** the start phase equals Exon N-1's end phase
-- **AND** the end phase is (startPhase + ExonNLength) % 3
+- **WHEN** phases are calculated
+- **THEN** exon 1 starts at phase 0 and ends at phase 1
+- **AND** exon 44 ends at phase 0 (c.6438)
+- **AND** exon 50 ends at phase 1 (c.7309)
+- **AND** every exon's start phase equals the previous exon's end phase
 
 ---
 
-### Requirement: Anchor Point Validation
+### Requirement: Frame Outcome
 
-The system SHALL verify critical anchor points after generating the gene map. If anchor points fail validation, the system MUST halt and report an error.
+The system SHALL classify a deletion of exons `start`-`end` as:
 
-#### Scenario: Exon 44 anchor validation
+- `in-frame` when the exon before it ends at the same phase the exon after it starts at
+- `out-of-frame` otherwise
+- `start-removed`, `end-removed` or `all-removed` when exon 1 and/or exon 79 is deleted, in which case no frame prediction is made
 
-- **WHEN** the gene map is generated
-- **THEN** Exon 44's end phase MUST equal 1
-- **AND** if it does not, the system halts with an error
+#### Scenario: Medical truth cases
 
-#### Scenario: Exon 50 anchor validation
+- **WHEN** analysing deletions 45-50, 48-50, 44, 45, 51, 52, 53 and 3-7
+- **THEN** each is `out-of-frame`
+- **WHEN** analysing deletions 45-47, 45-48, 45-55 and 48
+- **THEN** each is `in-frame`
 
-- **WHEN** the gene map is generated
-- **THEN** Exon 50's end phase MUST equal 2
-- **AND** if it does not, the system halts with an error
+#### Scenario: Agreement with the multiple-of-three rule
 
----
+- **WHEN** any deletion with exons on both sides is analysed
+- **THEN** it is `in-frame` exactly when the number of coding nucleotides removed is a multiple of three
 
-### Requirement: Boundary Deletion Handling
+#### Scenario: Invalid input
 
-The system SHALL explicitly handle deletions affecting the gene boundaries (Exon 1 or Exon 79) where standard frame-matching logic applies.
-
-#### Scenario: Exon 1 Deletion
-
-- **WHEN** the deletion range includes Exon 1 (e.g., Del 1-5)
-- **THEN** the diagnosis is **Duchenne** (Severe)
-- **BECAUSE** the Start Codon is missing, preventing protein production
-
-#### Scenario: Exon 79 Deletion
-
-- **WHEN** the deletion range includes Exon 79 (e.g., Del 70-79)
-- **THEN** the diagnosis is **Duchenne** (Severe)
-- **BECAUSE** the C-Terminal domain is compromised
+- **WHEN** start or end is not an integer in 1-79, or start is greater than end
+- **THEN** an `InvalidDeletionError` with a user-facing message is thrown
 
 ---
 
-### Requirement: Input Validation
+### Requirement: Protein Effect
 
-The system SHALL validate all deletion inputs to ensure they are within the physical bounds of the DMD gene.
+The system SHALL determine the protein consequence by translating the spliced sequence
+rather than inferring it from the frame outcome.
 
-#### Scenario: Invalid Range (Start > End)
+#### Scenario: In-frame deletion
 
-- **WHEN** the user inputs a start exon greater than the end exon (e.g., Start: 50, End: 40)
-- **THEN** the system REJECTS the input (throws error or ignores)
+- **WHEN** an in-frame deletion is analysed
+- **THEN** the effect is `shortened`, reporting the resulting length, the number and positions of missing amino acids, and whether the amino acid at the join changed
 
-#### Scenario: Out of Bounds (Low)
+#### Scenario: Out-of-frame deletion
 
-- **WHEN** the user inputs an exon number < 1
-- **THEN** the system REJECTS the input
+- **WHEN** an out-of-frame deletion is analysed
+- **THEN** the effect is `truncated`, reporting how many amino acids are normal, how many are misread, and where the stop codon falls
+- **AND** translation continues into the 3' UTR if the shifted frame passes the normal stop codon
 
-#### Scenario: Out of Bounds (High)
+#### Scenario: In-frame deletion that creates a stop codon
 
-- **WHEN** the user inputs an exon number > 79
-- **THEN** the system REJECTS the input
-
----
-
-### Requirement: Deletion Range Input
-
-The system SHALL accept a deletion range specified by start and end exon numbers (inclusive).
-
-#### Scenario: Single exon deletion
-
-- **WHEN** the user specifies deletion of Exon 51
-- **THEN** only Exon 51 is marked as deleted
-- **AND** Exon 50 becomes adjacent to Exon 52
-
-#### Scenario: Multi-exon deletion
-
-- **WHEN** the user specifies deletion of Exons 45-50
-- **THEN** Exons 45, 46, 47, 48, 49, and 50 are marked as deleted
-- **AND** Exon 44 becomes adjacent to Exon 51
-
-#### Scenario: Clear deletion
-
-- **WHEN** the user clears the deletion
-- **THEN** no exons are marked as deleted
-- **AND** all exons are treated as present
+- **WHEN** an in-frame deletion's hybrid codon at the join is a stop codon (2-19, 2-58, 2-77, 51-58, 51-77, 65-77, 67-77)
+- **THEN** the frame outcome is `in-frame` and the protein effect is `truncated`
 
 ---
 
-### Requirement: Frame Matching Analysis
+### Requirement: Junction Reading
 
-The system SHALL determine whether a deletion results in an in-frame or out-of-frame mutation by comparing the end phase of the exon before the deletion with the start phase of the exon after the deletion.
+The system SHALL expose the actual codons either side of the join, each nucleotide tagged
+with its exon and c. position, for both the normal reading of the downstream exon and the
+spliced message, together with the distance to the first stop codon.
 
-#### Scenario: In-frame deletion (Becker)
+#### Scenario: Deletion 45-50
 
-- **WHEN** Exons 45-47 are deleted
-- **THEN** Exon 44's end phase (Phase 1) matches Exon 48's start phase (Phase 1)
-- **AND** the result is "In-Frame"
-
-#### Scenario: Out-of-frame deletion (Duchenne)
-
-- **WHEN** Exons 45-50 are deleted
-- **THEN** Exon 44's end phase (Phase 1) does NOT match Exon 51's start phase (Phase 2)
-- **AND** the result is "Out-of-Frame"
+- **WHEN** the junction for deletion 45-50 is read
+- **THEN** the spliced message shows exon 44's last codons followed by exon 51 read in a shifted frame
+- **AND** a stop codon is reached 8 codons after the join
 
 ---
 
-### Requirement: Diagnosis Classification
+### Requirement: Interpretation Wording
 
-The system SHALL classify the diagnosis based on frame analysis:
+The system SHALL describe outcomes as what is "usually associated with" a condition and
+SHALL NOT state a diagnosis.
 
-- **Duchenne (DMD)**: Out-of-frame deletion → severe
-- **Becker (BMD)**: In-frame deletion → milder
+#### Scenario: Typical associations
 
-#### Scenario: Duchenne diagnosis
+- **WHEN** a deletion is out-of-frame
+- **THEN** the text says such deletions are usually associated with Duchenne muscular dystrophy
+- **WHEN** a deletion is in-frame and the protein is shortened
+- **THEN** the text says such deletions are usually associated with Becker muscular dystrophy
+- **AND** adds a caution if the missing section reaches the ends of the protein or exceeds a third of its length
 
-- **WHEN** the frame analysis result is "Out-of-Frame"
-- **THEN** the diagnosis is "Duchenne Muscular Dystrophy (DMD)"
-- **AND** the severity is "Severe"
+#### Scenario: No prediction
 
-#### Scenario: Becker diagnosis
-
-- **WHEN** the frame analysis result is "In-Frame"
-- **THEN** the diagnosis is "Becker Muscular Dystrophy (BMD)"
-- **AND** the severity is "Milder"
-
-#### Scenario: No deletion (Initial State)
-
-- **WHEN** no exons are marked as deleted
-- **THEN** the diagnosis result is `null` (or "Normal/Wild Type")
-- **AND** the UI displays no diagnosis classification
-
----
-
-### Requirement: Medical Truth Validation
-
-The system's calculations MUST pass validation against these known medical cases. These tests MUST be written before any visualization code.
-
-#### Scenario: Del 45-50 is Duchenne (Classic Duchenne)
-
-- **WHEN** Exons 45-50 are deleted
-- **THEN** the diagnosis is Duchenne (Out-of-Frame)
-- **BECAUSE** removing Exons 45-50 shifts the phase by 1; Exon 44 (Phase 1) tries to connect to Exon 51 (which expects Phase 2); 1 ≠ 2
-
-#### Scenario: Del 45-47 is Becker (Classic Becker)
-
-- **WHEN** Exons 45-47 are deleted
-- **THEN** the diagnosis is Becker (In-Frame)
-- **BECAUSE** removing Exons 45-47 shifts the phase by 3 (which is 0); Exon 44 (Phase 1) connects to Exon 48 (which expects Phase 1); 1 == 1
-
-#### Scenario: Del 51 is Duchenne (Exon Skip Target)
-
-- **WHEN** Exon 51 is deleted
-- **THEN** the diagnosis is Duchenne (Out-of-Frame)
-- **BECAUSE** deleting Exon 51 (Length 233, shift 2) creates a mismatch between Exon 50 and Exon 52
-
-#### Scenario: Del 45-51 is Becker (Exon Skipping Therapy)
-
-- **WHEN** Exons 45-51 are deleted
-- **THEN** the diagnosis is Becker (In-Frame)
-- **BECAUSE** a deletion of 45-50 is "fixed" by also removing 51; this is the logic of exon skipping therapy
-
+- **WHEN** a deletion includes exon 1 or exon 79 (but not the whole gene)
+- **THEN** the text says the reading-frame rule does not apply and names no condition

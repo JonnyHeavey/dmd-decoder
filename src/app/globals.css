@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens.
+ *
+ * Neutral, low-chroma surfaces with a single ink accent. Colour is reserved
+ * for meaning inside the visualisations:
+ *   --upstream / --downstream  which side of the deletion a letter comes from
+ *   --region-*                 which part of the protein an exon codes for
+ * Outcomes (in-frame / out-of-frame) are deliberately not colour-coded as
+ * good or bad; they are told apart by wording and shape.
+ */
+:root {
+  --background: oklch(0.985 0.002 250);
+  --surface: oklch(1 0 0);
+  --surface-muted: oklch(0.967 0.003 250);
+  --foreground: oklch(0.21 0.015 255);
+  --muted-foreground: oklch(0.5 0.015 255);
+  --subtle-foreground: oklch(0.64 0.012 255);
+  --border: oklch(0.915 0.005 250);
+  --border-strong: oklch(0.84 0.008 250);
+  --ring: oklch(0.55 0.16 258);
+  --accent: oklch(0.5 0.17 262);
+  --accent-foreground: oklch(0.99 0 0);
+  --accent-soft: oklch(0.955 0.025 262);
+
+  --upstream: oklch(0.55 0.15 250);
+  --upstream-soft: oklch(0.94 0.035 250);
+  --downstream: oklch(0.62 0.15 55);
+  --downstream-soft: oklch(0.95 0.045 70);
+
+  --region-actin-binding: oklch(0.62 0.15 305);
+  --region-rod: oklch(0.72 0.03 250);
+  --region-cysteine-rich: oklch(0.66 0.11 185);
+  --region-c-terminal: oklch(0.66 0.14 350);
+
+  --shadow-panel:
+    0 1px 2px oklch(0.2 0.02 255 / 0.04), 0 8px 24px -12px oklch(0.2 0.02 255 / 0.08);
+}
+
+.dark {
+  --background: oklch(0.155 0.008 255);
+  --surface: oklch(0.195 0.01 255);
+  --surface-muted: oklch(0.235 0.012 255);
+  --foreground: oklch(0.95 0.005 250);
+  --muted-foreground: oklch(0.72 0.012 250);
+  --subtle-foreground: oklch(0.56 0.012 250);
+  --border: oklch(0.285 0.012 255);
+  --border-strong: oklch(0.38 0.014 255);
+  --ring: oklch(0.7 0.14 258);
+  --accent: oklch(0.74 0.13 262);
+  --accent-foreground: oklch(0.17 0.02 262);
+  --accent-soft: oklch(0.28 0.05 262);
+
+  --upstream: oklch(0.72 0.13 250);
+  --upstream-soft: oklch(0.3 0.06 250);
+  --downstream: oklch(0.78 0.13 65);
+  --downstream-soft: oklch(0.32 0.06 60);
+
+  --region-actin-binding: oklch(0.7 0.14 305);
+  --region-rod: oklch(0.52 0.03 250);
+  --region-cysteine-rich: oklch(0.7 0.1 185);
+  --region-c-terminal: oklch(0.72 0.13 350);
+
+  --shadow-panel: 0 1px 2px oklch(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-upstream: var(--upstream);
+  --color-upstream-soft: var(--upstream-soft);
+  --color-downstream: var(--downstream);
+  --color-downstream-soft: var(--downstream-soft);
+  --color-region-actin-binding: var(--region-actin-binding);
+  --color-region-rod: var(--region-rod);
+  --color-region-cysteine-rich: var(--region-cysteine-rich);
+  --color-region-c-terminal: var(--region-c-terminal);
+
+  --shadow-panel: var(--shadow-panel);
+  --radius-panel: 0.875rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 3px,
+    color-mix(in oklch, var(--foreground) 22%, transparent) 3px 4px
+  );
+}
