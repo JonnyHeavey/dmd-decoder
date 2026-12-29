@@ -1,6 +1,6 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { useDeletionParam } from "@/hooks/use-deletion-param";
@@ -11,9 +11,15 @@ import { describeDeletion, formatDeletion } from "@/lib/dmd/parse";
 import { formatNumber } from "@/lib/utils";
 import { DeletionForm } from "./deletion-form";
 import { GeneMap } from "./gene-map";
-import { DeletedHatchDefs, JunctionView } from "./junction-view";
 import { ReadingFrameView } from "./reading-frame-view";
 import { ResultSummary } from "./result-summary";
+
+// The puzzle is the only part that needs the animation library, and it only
+// appears once there is a result, so its code is loaded on demand.
+const JunctionView = dynamic(
+  () => import("./junction-view").then((module) => module.JunctionView),
+  { ssr: false, loading: () => <div className="h-72" aria-hidden="true" /> },
+);
 
 /**
  * The page reads top to bottom as: choose a deletion, see what it means, then
@@ -25,42 +31,39 @@ export function Decoder() {
   const analysis = deletion ? analyseDeletion(deletion) : null;
 
   return (
-    <MotionConfig reducedMotion="user">
-      <DeletedHatchDefs />
-      <div className="space-y-5">
-        <Panel
-          aria-labelledby="input-title"
-          className="border-border-strong shadow-[0_1px_2px_oklch(0.2_0.02_255/0.06),0_16px_40px_-16px_oklch(0.2_0.02_255/0.18)] dark:shadow-none"
-        >
-          <PanelHeader
-            titleId="input-title"
-            title="Which exons are deleted?"
-            action={
-              <Link
-                href="/about#limits"
-                className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-border-strong hover:text-foreground"
-              >
-                Whole-exon deletions only
-              </Link>
-            }
-          />
-          <PanelBody className="space-y-6">
-            <DeletionForm deletion={deletion} onChange={setDeletion} />
-            <div className="border-t border-border pt-5">
-              <p className="mb-3 text-[13px] font-medium text-muted-foreground">
-                The {EXON_COUNT} exons, coloured by the part of dystrophin each one codes
-                for
-              </p>
-              <GeneMap deletion={deletion} onSelect={setDeletion} />
-            </div>
-          </PanelBody>
-        </Panel>
+    <div className="space-y-5">
+      <Panel
+        aria-labelledby="input-title"
+        className="border-border-strong shadow-[0_1px_2px_oklch(0.2_0.02_255/0.06),0_16px_40px_-16px_oklch(0.2_0.02_255/0.18)] dark:shadow-none"
+      >
+        <PanelHeader
+          titleId="input-title"
+          title="Which exons are deleted?"
+          action={
+            <Link
+              href="/about#limits"
+              className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-border-strong hover:text-foreground"
+            >
+              Whole-exon deletions only
+            </Link>
+          }
+        />
+        <PanelBody className="space-y-6">
+          <DeletionForm deletion={deletion} onChange={setDeletion} />
+          <div className="border-t border-border pt-5">
+            <p className="mb-3 text-[13px] font-medium text-muted-foreground">
+              The {EXON_COUNT} exons, coloured by the part of dystrophin each one codes
+              for
+            </p>
+            <GeneMap deletion={deletion} onSelect={setDeletion} />
+          </div>
+        </PanelBody>
+      </Panel>
 
-        {analysis ? (
-          <Results key={formatDeletion(analysis.deletion)} analysis={analysis} />
-        ) : null}
-      </div>
-    </MotionConfig>
+      {analysis ? (
+        <Results key={formatDeletion(analysis.deletion)} analysis={analysis} />
+      ) : null}
+    </div>
   );
 }
 
