@@ -1,5 +1,4 @@
 import type { DeletionAnalysis } from "./analysis";
-import { PROTEIN_LENGTH } from "./gene";
 import { describeDeletion } from "./parse";
 import { regionsInRange } from "./protein";
 
@@ -22,6 +21,12 @@ export interface Interpretation {
   /** Extra cautions specific to this deletion. */
   readonly notes: readonly string[];
 }
+
+/**
+ * Shown directly beneath every result, so the claim is never read without it.
+ */
+export const RULE_CAVEAT =
+  "This is a rule of thumb, not a diagnosis. It matches what doctors see in roughly nine out of ten cases, and a diagnosis is made by a specialist from symptoms, examination and tests.";
 
 export function interpret(analysis: DeletionAnalysis): Interpretation {
   const { outcome, protein, upstream, downstream, deletion } = analysis;
@@ -85,7 +90,7 @@ export function interpret(analysis: DeletionAnalysis): Interpretation {
       verdict: "In-frame, but the join spells a stop signal",
       frame: `Removing ${what} keeps the reading frame, but the letters left at the end of exon ${upstream.number} combine with the start of exon ${downstream.number} to spell a stop signal. The simple reading-frame rule misses this.`,
       association:
-        "Changes that create an early stop signal are usually associated with Duchenne muscular dystrophy, so this deletion may not behave like a typical in-frame deletion.",
+        "The reading-frame rule alone cannot say how a deletion like this behaves, so it has to be assessed by a specialist.",
       typicalCondition: null,
       notes: [],
     };
@@ -101,11 +106,6 @@ export function interpret(analysis: DeletionAnalysis): Interpretation {
       .join(" and the ");
     notes.push(
       `The missing section includes part of the ${names}. In-frame deletions that affect the ends of the protein can be more severe than the reading-frame rule suggests.`,
-    );
-  }
-  if (protein.lostResidues / PROTEIN_LENGTH > 1 / 3) {
-    notes.push(
-      "This deletion removes a large share of the protein. Very large in-frame deletions can be more severe than the reading-frame rule suggests.",
     );
   }
 

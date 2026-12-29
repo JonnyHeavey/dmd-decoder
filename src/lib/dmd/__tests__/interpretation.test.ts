@@ -24,9 +24,10 @@ describe("interpret", () => {
       [45, 50],
       [45, 47],
       [1, 79],
+      [1, 2],
       [51, 58],
     ] as const) {
-      expect(read(start, end).association).toMatch(/usually|varies/);
+      expect(read(start, end).association).toMatch(/usually|varies|specialist/);
     }
   });
 
@@ -39,14 +40,11 @@ describe("interpret", () => {
     const result = read(51, 58);
     expect(result.verdict).toMatch(/stop signal/);
     expect(result.typicalCondition).toBeNull();
+    expect(result.association).not.toMatch(/Duchenne|Becker/);
   });
 
   it("cautions when an in-frame deletion reaches the ends of the protein", () => {
     expect(read(3, 4).notes.join(" ")).toMatch(/actin-binding end/);
     expect(read(45, 47).notes).toEqual([]);
-  });
-
-  it("cautions about very large in-frame deletions", () => {
-    expect(read(10, 60).notes.join(" ")).toMatch(/large share/);
   });
 });

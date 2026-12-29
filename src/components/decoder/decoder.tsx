@@ -105,7 +105,7 @@ function Results({ analysis }: { analysis: DeletionAnalysis }) {
 }
 
 /** One paragraph describing the expected protein, built from the computed effect. */
-function describeProtein({ protein }: DeletionAnalysis): string {
+function describeProtein({ protein, outcome }: DeletionAnalysis): string {
   if (!protein) return "";
 
   if (protein.kind === "shortened") {
@@ -125,9 +125,14 @@ function describeProtein({ protein }: DeletionAnalysis): string {
   }
 
   const intro = "Dystrophin links the inside of a muscle cell to its outer membrane.";
-  const stop =
+  if (outcome === "in-frame") {
+    // The frame is kept but the join spells a stop codon. This is a fact about
+    // the sequence; how such a deletion behaves in a person is not predicted.
+    return `${intro} Read letter by letter, this message spells a stop signal at the join, after the first ${plural(protein.normalResidues, "amino acid")}. The reading-frame rule does not account for this, so what it means for the protein in practice needs a specialist's assessment.`;
+  }
+  const misread =
     protein.alteredResidues === 0
-      ? `Here the first ${plural(protein.normalResidues, "amino acid")} are normal, then a stop signal at the join ends production.`
-      : `Here the first ${plural(protein.normalResidues, "amino acid")} are normal, the next ${formatNumber(protein.alteredResidues)} are misread, and then a stop signal ends production.`;
-  return `${intro} ${stop} The end that anchors to the membrane is never made, and cells usually break down messages that stop early, so little or no dystrophin is typically produced.`;
+      ? "then a stop signal at the join ends production"
+      : `the next ${formatNumber(protein.alteredResidues)} are misread, and then a stop signal ends production`;
+  return `${intro} Here the first ${plural(protein.normalResidues, "amino acid")} are normal, ${misread}. The end that anchors to the membrane is never coded for, and cells usually break down messages that stop early, so little or no dystrophin is typically produced.`;
 }

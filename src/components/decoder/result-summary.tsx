@@ -4,7 +4,7 @@ import { Check, Link as LinkIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeletionAnalysis } from "@/lib/dmd/analysis";
-import type { Interpretation } from "@/lib/dmd/interpretation";
+import { type Interpretation, RULE_CAVEAT } from "@/lib/dmd/interpretation";
 import { describeDeletion } from "@/lib/dmd/parse";
 import { formatNumber } from "@/lib/utils";
 
@@ -52,6 +52,15 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
             {note}
           </p>
         ))}
+        <p className="max-w-2xl border-l-2 border-border-strong pl-3 text-sm leading-relaxed text-pretty text-muted-foreground">
+          {RULE_CAVEAT}{" "}
+          <a
+            href="#limits"
+            className="rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
+          >
+            What this tool cannot tell you
+          </a>
+        </p>
       </div>
 
       <dl className="grid grid-cols-1 divide-y divide-border border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">

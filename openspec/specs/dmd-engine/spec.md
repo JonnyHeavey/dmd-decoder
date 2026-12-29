@@ -116,9 +116,16 @@ SHALL NOT state a diagnosis.
 - **THEN** the text says such deletions are usually associated with Duchenne muscular dystrophy
 - **WHEN** a deletion is in-frame and the protein is shortened
 - **THEN** the text says such deletions are usually associated with Becker muscular dystrophy
-- **AND** adds a caution if the missing section reaches the ends of the protein or exceeds a third of its length
+- **AND** adds a caution if the missing section reaches the ends of the protein
 
 #### Scenario: No prediction
 
 - **WHEN** a deletion includes exon 1 or exon 79 (but not the whole gene)
 - **THEN** the text says the reading-frame rule does not apply and names no condition
+- **WHEN** an in-frame deletion's join spells a stop codon
+- **THEN** the text states that fact, names no condition, and says a specialist has to assess it
+
+#### Scenario: Caveat accompanies every result
+
+- **WHEN** any result is shown
+- **THEN** a statement that the rule is a rule of thumb and not a diagnosis appears directly beneath it

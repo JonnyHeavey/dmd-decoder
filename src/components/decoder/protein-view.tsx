@@ -119,34 +119,50 @@ function ShortenedBar({
   );
 }
 
+/**
+ * An early stop rarely leaves a stable, shorter protein: cells usually break
+ * the message down. So the part the message still codes for is drawn faded
+ * and outlined, never as a solid bar that could be read as "58% of the
+ * protein is made".
+ */
 function TruncatedBar({
   protein,
 }: {
   protein: Extract<ProteinEffect, { kind: "truncated" }>;
 }) {
   return (
-    <Bar
-      label="Expected with this deletion"
-      detail={`stops after ${formatNumber(protein.length)} of ${formatNumber(PROTEIN_LENGTH)} amino acids`}
-    >
-      <div
-        className="flex h-full shrink-0 overflow-hidden rounded-l-md"
-        style={{ width: percent(protein.normalResidues) }}
-      >
-        <Segments from={1} to={protein.normalResidues} />
-      </div>
-      {protein.alteredResidues > 0 ? (
+    <div>
+      <Bar label="Expected with this deletion" detail="usually little or no dystrophin">
         <div
-          className="hatch h-full shrink-0 bg-surface-muted"
-          style={{ width: percent(protein.alteredResidues), minWidth: 4 }}
-          title={`${plural(protein.alteredResidues, "misread amino acid")}`}
-        />
-      ) : null}
-      <div className="w-1 shrink-0 rounded-r-sm bg-foreground" title="Stop signal" />
-      <div className="ml-1 flex h-full min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-border-strong">
-        <span className="truncate px-2 text-[11px] text-subtle-foreground">not made</span>
-      </div>
-    </Bar>
+          className="relative flex h-full shrink-0 overflow-hidden rounded-l-md"
+          style={{ width: percent(protein.normalResidues) }}
+        >
+          <div className="flex h-full w-full opacity-25">
+            <Segments from={1} to={protein.normalResidues} />
+          </div>
+          <div className="absolute inset-0 rounded-l-md border border-r-0 border-dashed border-foreground/50" />
+        </div>
+        {protein.alteredResidues > 0 ? (
+          <div
+            className="hatch h-full shrink-0 border-y border-dashed border-foreground/50 opacity-60"
+            style={{ width: percent(protein.alteredResidues), minWidth: 4 }}
+            title={plural(protein.alteredResidues, "misread amino acid")}
+          />
+        ) : null}
+        <div className="w-1 shrink-0 rounded-r-sm bg-foreground" title="Stop signal" />
+        <div className="ml-1 flex h-full min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-border-strong">
+          <span className="truncate px-2 text-[11px] text-subtle-foreground">
+            never coded for
+          </span>
+        </div>
+      </Bar>
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+        The faded section is what the message still spells out, up to the stop signal
+        after {formatNumber(protein.length)} of {formatNumber(PROTEIN_LENGTH)} amino
+        acids. It is drawn faded because cells usually break down a message that stops
+        early, rather than making a shorter protein from it.
+      </p>
+    </div>
   );
 }
 

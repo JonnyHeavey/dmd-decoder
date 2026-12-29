@@ -7,7 +7,7 @@ const LIMITS = [
   },
   {
     title: "There are well-known exceptions",
-    body: "Some out-of-frame deletions, such as exons 3–7, are often milder than the rule predicts. Some in-frame deletions are more severe, especially very large ones or those affecting the ends of the protein.",
+    body: "Some out-of-frame deletions, such as exons 3–7, can be milder than the rule predicts. Some in-frame deletions are more severe, especially very large ones or those affecting the ends of the protein.",
   },
   {
     title: "It only covers whole-exon deletions",
