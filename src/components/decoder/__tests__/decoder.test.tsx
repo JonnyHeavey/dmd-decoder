@@ -204,11 +204,12 @@ describe("Decoder", () => {
     );
   });
 
-  it("says the tool only covers whole-exon deletions, at the input", () => {
+  it("links to the tool's limits from the input", () => {
     render(<Decoder />);
-    expect(
-      screen.getByRole("link", { name: "Whole-exon deletions only" }),
-    ).toHaveAttribute("href", "/about#limits");
+    expect(screen.getByRole("link", { name: "Limits of this tool" })).toHaveAttribute(
+      "href",
+      "/about#limits",
+    );
   });
 
   it("reassures when a prediction might not match a diagnosis", () => {
