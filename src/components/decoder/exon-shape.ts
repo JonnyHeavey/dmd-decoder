@@ -10,7 +10,7 @@ import type { Phase } from "@/lib/dmd/gene";
  * exactly when the first exon's end phase equals the second one's start phase,
  * which is the reading-frame rule drawn as a shape.
  */
-export const TILE = { width: 56, height: 60, cap: 9, gap: 5 } as const;
+export const TILE = { width: 58, height: 60, cap: 15, gap: 5 } as const;
 export const PITCH = TILE.width + TILE.gap;
 
 /** How far the right edge sticks out (+) or cuts in (-) at mid-height. */
@@ -43,4 +43,30 @@ export function tilePath(startPhase: Phase, endPhase: Phase): string {
  */
 export function junctionClearance(endPhase: Phase, startPhase: Phase): number {
   return Math.max(0, rightOffset(endPhase) + leftOffset(startPhase));
+}
+
+/**
+ * The space between two tiles that have been brought together, as a closed
+ * path. `left` is the x of the first tile's right body edge and `right` the x
+ * of the second tile's left body edge. For edges that nest this is a thin,
+ * even strip; for edges that do not, it is the hole or wedge the eye should
+ * land on.
+ */
+export function junctionGapPath(
+  endPhase: Phase,
+  startPhase: Phase,
+  left: number,
+  right: number,
+): string {
+  const { height } = TILE;
+  const mid = height / 2;
+  return [
+    `M${left} 0`,
+    `L${left + rightOffset(endPhase)} ${mid}`,
+    `L${left} ${height}`,
+    `H${right}`,
+    `L${right - leftOffset(startPhase)} ${mid}`,
+    `L${right} 0`,
+    "Z",
+  ].join(" ");
 }

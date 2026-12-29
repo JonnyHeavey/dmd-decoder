@@ -9,7 +9,7 @@ import type { DeletionAnalysis } from "@/lib/dmd/analysis";
 import { EXON_COUNT, type Exon, getExon } from "@/lib/dmd/gene";
 import { describeDeletion } from "@/lib/dmd/parse";
 import { cn, plural } from "@/lib/utils";
-import { junctionClearance, PITCH, TILE, tilePath } from "./exon-shape";
+import { junctionClearance, junctionGapPath, PITCH, TILE, tilePath } from "./exon-shape";
 
 type Stage = "before" | "after";
 type Role = "upstream" | "deleted" | "downstream";
@@ -72,6 +72,7 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>();
   const [stage, setStage] = useState<Stage>(reduceMotion ? "after" : "before");
   const [run, setRun] = useState(0);
+  const [showCounts, setShowCounts] = useState(false);
 
   // Show the intact gene briefly, then take the exons out.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `run` restarts the sequence on replay.
@@ -112,8 +113,10 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
   const deletedLeft = margin + firstDeleted * PITCH;
   const deletedWidth = deletedCount * PITCH - TILE.gap;
   const deletedCentre = deletedLeft + deletedWidth / 2;
-  const joinX =
-    margin + upstreamCount * PITCH - TILE.gap / 2 + closing / 2 + clearance / 2;
+  // Body edges of the two exons that meet, once the gap has closed.
+  const joinLeft = upstreamCount * PITCH - TILE.gap + closing / 2;
+  const joinRight = joinLeft + TILE.gap + clearance;
+  const joinX = margin + (joinLeft + joinRight) / 2;
 
   const removedLabel = `${describeDeletion(deletion)} · ${plural(analysis.removedNucleotides, "letter")}`;
 
@@ -212,7 +215,7 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
                     }
                   >
                     {item.kind === "exon" ? (
-                      <ExonTile item={item} />
+                      <ExonTile item={item} showCount={showCounts} />
                     ) : (
                       <MoreTile count={item.count} />
                     )}
@@ -220,6 +223,33 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
                 );
               })}
             </g>
+
+            {/* The join itself: a closed seam when the edges fit, a marked gap when they do not */}
+            {upstream && downstream ? (
+              <motion.path
+                d={junctionGapPath(
+                  upstream.endPhase,
+                  downstream.startPhase,
+                  joinLeft,
+                  joinRight,
+                )}
+                transform={`translate(${margin} ${LABEL_SPACE})`}
+                initial={false}
+                animate={{ opacity: after ? 1 : 0 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.3, delay: after ? 1.05 : 0 }
+                }
+                className={
+                  inFrame
+                    ? "fill-foreground/70 stroke-foreground/70"
+                    : "fill-[url(#misfit-hatch)] stroke-foreground"
+                }
+                strokeWidth={inFrame ? 0.5 : 1.5}
+                strokeLinejoin="round"
+              />
+            ) : null}
 
             {/* Verdict under the join */}
             {upstream && downstream ? (
@@ -252,7 +282,7 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
                       )}
                       {inFrame
                         ? "Edges fit: frame kept"
-                        : "Edges don’t fit: frame shifted"}
+                        : "Gap: edges don’t fit, frame shifted"}
                     </span>
                   </div>
                 </foreignObject>
@@ -262,12 +292,18 @@ export function JunctionView({ analysis }: { analysis: DeletionAnalysis }) {
         )}
       </div>
 
-      <EdgeLegend />
+      <EdgeLegend showCounts={showCounts} onShowCounts={setShowCounts} />
     </div>
   );
 }
 
-function ExonTile({ item }: { item: Extract<Item, { kind: "exon" }> }) {
+function ExonTile({
+  item,
+  showCount,
+}: {
+  item: Extract<Item, { kind: "exon" }>;
+  showCount: boolean;
+}) {
   const { exon, role, edge } = item;
   const style = edge
     ? TILE_STYLE[`edge-${role as "upstream" | "downstream"}`]
@@ -281,21 +317,23 @@ function ExonTile({ item }: { item: Extract<Item, { kind: "exon" }> }) {
       ) : null}
       <text
         x={TILE.width / 2}
-        y={TILE.height / 2 - 2}
+        y={TILE.height / 2 + (showCount ? -2 : 1)}
         textAnchor="middle"
         dominantBaseline="middle"
         className="fill-foreground font-mono text-[17px] font-semibold tabular-nums"
       >
         {exon.number}
       </text>
-      <text
-        x={TILE.width / 2}
-        y={TILE.height - 11}
-        textAnchor="middle"
-        className="fill-muted-foreground font-mono text-[9.5px] tabular-nums"
-      >
-        {exon.codingLength}
-      </text>
+      {showCount ? (
+        <text
+          x={TILE.width / 2}
+          y={TILE.height - 11}
+          textAnchor="middle"
+          className="fill-muted-foreground font-mono text-[9.5px] tabular-nums"
+        >
+          {exon.codingLength}
+        </text>
+      ) : null}
     </g>
   );
 }
@@ -353,6 +391,23 @@ export function DeletedHatchDefs() {
             strokeWidth="1.5"
           />
         </pattern>
+        <pattern
+          id="misfit-hatch"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-45)"
+        >
+          <rect width="5" height="5" className="fill-surface" />
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="5"
+            className="stroke-foreground"
+            strokeWidth="3"
+          />
+        </pattern>
       </defs>
     </svg>
   );
@@ -364,7 +419,13 @@ const LEGEND = [
   { start: 0, end: 2, text: "Notch: it ends two letters into a word" },
 ] as const;
 
-function EdgeLegend() {
+function EdgeLegend({
+  showCounts,
+  onShowCounts,
+}: {
+  showCounts: boolean;
+  onShowCounts: (show: boolean) => void;
+}) {
   return (
     <div className="mt-5 border-t border-border pt-4">
       <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-3">
@@ -389,11 +450,24 @@ function EdgeLegend() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs leading-relaxed text-subtle-foreground">
-        The small number on each exon is how many letters (nucleotides) it contains. The
-        next exon’s left edge is cut to match, so neighbours in the healthy gene always
-        fit.
-      </p>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <p className="max-w-xl text-xs leading-relaxed text-subtle-foreground">
+          The next exon’s left edge is cut to match, so neighbours in the healthy gene
+          always fit.
+          {showCounts
+            ? " The small number on each exon is how many letters (nucleotides) it contains."
+            : null}
+        </p>
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={showCounts}
+            onChange={(event) => onShowCounts(event.target.checked)}
+            className="size-3.5 accent-foreground"
+          />
+          Show letter counts
+        </label>
+      </div>
     </div>
   );
 }

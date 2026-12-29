@@ -1,5 +1,3 @@
-import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
-
 const LIMITS = [
   {
     title: "It is a rule of thumb, not a diagnosis",
@@ -21,23 +19,15 @@ const LIMITS = [
 
 export function Limits() {
   return (
-    <Panel id="limits" className="scroll-mt-20">
-      <PanelHeader
-        title="What this tool cannot tell you"
-        description="This is an educational aid for understanding a genetic report. Please talk to your neuromuscular team or a genetic counsellor about what a result means for you or your child."
-      />
-      <PanelBody>
-        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-          {LIMITS.map(({ title, body }) => (
-            <div key={title}>
-              <dt className="text-sm font-medium">{title}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
-                {body}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </PanelBody>
-    </Panel>
+    <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      {LIMITS.map(({ title, body }) => (
+        <div key={title}>
+          <dt className="font-medium">{title}</dt>
+          <dd className="mt-1 text-[15px] leading-relaxed text-pretty text-muted-foreground">
+            {body}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

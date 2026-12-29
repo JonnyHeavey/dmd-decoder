@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 function Logo() {
@@ -14,23 +15,17 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-        <a href="/" className="flex items-center gap-2.5 rounded-md">
+        <Link href="/" className="flex items-center gap-2.5 rounded-md">
           <Logo />
           <span className="text-[15px] font-semibold tracking-tight">DMD Decoder</span>
-        </a>
+        </Link>
         <nav className="flex items-center gap-1">
-          <a
-            href="#limits"
-            className="hidden rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:block"
+          <Link
+            href="/about"
+            className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            Limits
-          </a>
-          <a
-            href="#sources"
-            className="hidden rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:block"
-          >
-            Sources
-          </a>
+            About
+          </Link>
           <ThemeToggle />
         </nav>
       </div>

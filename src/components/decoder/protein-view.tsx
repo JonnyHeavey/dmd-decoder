@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { DeletionAnalysis, ProteinEffect } from "@/lib/dmd/analysis";
 import { PROTEIN_LENGTH } from "@/lib/dmd/gene";
 import { PROTEIN_REGIONS, type ProteinRegion } from "@/lib/dmd/protein";
@@ -45,7 +46,13 @@ function Bar({
   );
 }
 
-export function ProteinView({ analysis }: { analysis: DeletionAnalysis }) {
+interface ProteinViewProps {
+  analysis: DeletionAnalysis;
+  /** Exact figures behind the picture, shown only on request. */
+  figures: readonly (readonly [label: string, value: string])[];
+}
+
+export function ProteinView({ analysis, figures }: ProteinViewProps) {
   const { protein } = analysis;
   if (!protein) return null;
 
@@ -88,6 +95,24 @@ export function ProteinView({ analysis }: { analysis: DeletionAnalysis }) {
           <RegionKey key={region.id} region={region} />
         ))}
       </ul>
+
+      <details className="group mt-4">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
+          Show the numbers
+        </summary>
+        <dl className="mt-3 grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2">
+          {figures.map(([label, value]) => (
+            <div
+              key={label}
+              className="flex justify-between gap-4 border-b border-border pb-2"
+            >
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-mono tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </div>
   );
 }
@@ -98,10 +123,7 @@ function ShortenedBar({
   protein: Extract<ProteinEffect, { kind: "shortened" }>;
 }) {
   return (
-    <Bar
-      label="Expected with this deletion"
-      detail={`${formatNumber(protein.length)} amino acids · ${plural(protein.lostResidues, "amino acid")} shorter`}
-    >
+    <Bar label="Expected with this deletion" detail="shorter, with both ends present">
       <div
         className="flex h-full overflow-hidden rounded-l-md"
         style={{ width: percent(protein.missingFrom - 1) }}

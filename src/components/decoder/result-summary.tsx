@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Link as LinkIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeletionAnalysis } from "@/lib/dmd/analysis";
@@ -54,12 +55,12 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
         ))}
         <p className="max-w-2xl border-l-2 border-border-strong pl-3 text-sm leading-relaxed text-pretty text-muted-foreground">
           {RULE_CAVEAT}{" "}
-          <a
-            href="#limits"
+          <Link
+            href="/about#limits"
             className="rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
           >
             What this tool cannot tell you
-          </a>
+          </Link>
         </p>
       </div>
 
@@ -82,6 +83,15 @@ export function ResultSummary({ analysis, interpretation }: ResultSummaryProps) 
           detail={hasJunction ? undefined : "no exon on one side"}
         />
       </dl>
+      <p className="border-t border-border px-5 py-2.5 text-xs text-subtle-foreground sm:px-6">
+        Worked out from the NCBI reference sequence for the DMD gene (NM_004006.3).{" "}
+        <Link
+          href="/about#sources"
+          className="rounded-sm underline decoration-border-strong underline-offset-4 hover:text-foreground"
+        >
+          Sources
+        </Link>
+      </p>
     </section>
   );
 }
