@@ -1,7 +1,9 @@
 "use client";
 
+import { ArrowUp } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { useDeletionParam } from "@/hooks/use-deletion-param";
 import { analyseDeletion, type DeletionAnalysis } from "@/lib/dmd/analysis";
@@ -21,6 +23,17 @@ const JunctionView = dynamic(
   { ssr: false, loading: () => <div className="h-72" aria-hidden="true" /> },
 );
 
+const INPUT_ID = "deletion-input";
+
+/** From the end of a long result, go back to the input ready to type. */
+function returnToInput() {
+  const input = document.getElementById(INPUT_ID);
+  input?.scrollIntoView({ block: "start" });
+  const field = input?.querySelector("input");
+  field?.focus({ preventScroll: true });
+  field?.select();
+}
+
 /**
  * The page reads top to bottom as: choose a deletion, see what it means, then
  * see why. Each idea is introduced once, where it is first needed, so the
@@ -33,8 +46,9 @@ export function Decoder() {
   return (
     <div className="space-y-5">
       <Panel
+        id={INPUT_ID}
         aria-labelledby="input-title"
-        className="border-border-strong shadow-[0_1px_2px_oklch(0.2_0.02_255/0.06),0_16px_40px_-16px_oklch(0.2_0.02_255/0.18)] dark:shadow-none"
+        className="scroll-mt-20 border-border-strong shadow-[0_1px_2px_oklch(0.2_0.02_255/0.06),0_16px_40px_-16px_oklch(0.2_0.02_255/0.18)] dark:shadow-none"
       >
         <PanelHeader
           titleId="input-title"
@@ -132,7 +146,14 @@ function Results({ analysis }: { analysis: DeletionAnalysis }) {
         </section>
       ) : null}
 
-      <p className="max-w-2xl px-1 pt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground sm:px-2">
+      <div className="px-1 pt-4 sm:px-2">
+        <Button onClick={returnToInput}>
+          <ArrowUp />
+          Try another deletion
+        </Button>
+      </div>
+
+      <p className="max-w-2xl px-1 pt-2 text-[15px] leading-relaxed text-pretty text-muted-foreground sm:px-2">
         Your neuromuscular team or a genetic counsellor can tell you what this means for
         you or your child. For information and support from people who know these
         conditions, see the{" "}

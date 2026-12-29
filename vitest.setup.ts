@@ -33,3 +33,6 @@ globalThis.IntersectionObserver ??= class {
     return [];
   }
 } as unknown as typeof IntersectionObserver;
+
+// jsdom does not implement scrolling.
+Element.prototype.scrollIntoView ??= () => {};
