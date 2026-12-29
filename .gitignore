@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent skills installed with `npx skills` (restore from skills-lock.json)
+/.agents/skills/
+/.claude/skills/
