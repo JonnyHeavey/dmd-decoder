@@ -211,6 +211,14 @@ describe("Decoder", () => {
     ).toHaveAttribute("href", "/about#limits");
   });
 
+  it("offers a way back to the input from the end of a result", async () => {
+    const user = userEvent.setup();
+    visit("?del=45-50");
+    render(<Decoder />);
+    await user.click(screen.getByRole("button", { name: "Try another deletion" }));
+    expect(screen.getByLabelText("First deleted exon")).toHaveFocus();
+  });
+
   it("reassures when a prediction might not match a diagnosis", () => {
     visit("?del=45-50");
     render(<Decoder />);
