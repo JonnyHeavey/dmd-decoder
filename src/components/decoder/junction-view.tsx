@@ -2,6 +2,7 @@
 
 import { Link2, RotateCcw, Unlink2 } from "lucide-react";
 import { MotionConfig, motion, useInView, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useElementWidth } from "@/hooks/use-element-width";
@@ -299,7 +300,7 @@ function Junction({ analysis }: { analysis: DeletionAnalysis }) {
                         )}
                         {inFrame
                           ? "Edges fit: words stay in step"
-                          : "Gap: edges don’t fit, words out of step"}
+                          : "Edges don’t fit: words fall out of step"}
                       </span>
                     </div>
                   </foreignObject>
@@ -431,9 +432,9 @@ function HatchDefs() {
 }
 
 const LEGEND = [
-  { start: 0, end: 0, text: "Flat edge: the exon ends on a complete three-letter word" },
-  { start: 0, end: 1, text: "Point: it ends one letter into a word" },
-  { start: 0, end: 2, text: "Notch: it ends two letters into a word" },
+  { start: 0, end: 0, text: "Flat: ends on a complete word" },
+  { start: 0, end: 1, text: "Point: ends one letter into a word" },
+  { start: 0, end: 2, text: "Notch: ends two letters into a word" },
 ] as const;
 
 function EdgeLegend({
@@ -469,8 +470,12 @@ function EdgeLegend({
       </ul>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <p className="max-w-xl text-xs leading-relaxed text-subtle-foreground">
-          The next exon’s left edge is cut to match, so neighbours in the unchanged gene
-          always fit.
+          <Link
+            href="/key-terms#pieces"
+            className="rounded-sm text-muted-foreground underline decoration-border-strong underline-offset-4 hover:text-foreground"
+          >
+            What do the edges mean?
+          </Link>
           {showCounts
             ? " The small number on each exon is how many letters (nucleotides) it contains."
             : null}

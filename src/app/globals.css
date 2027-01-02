@@ -97,6 +97,12 @@
 }
 
 @layer base {
+  /* Anything that can be pressed shows the hand cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   * {
     border-color: var(--border);
   }
