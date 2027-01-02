@@ -9,11 +9,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "DMD Decoder: understand a DMD exon deletion",
+    default: "DMD Decoder: a plain-language guide to DMD exon deletions",
     template: "%s · DMD Decoder",
   },
   description:
-    "See what an exon deletion in the DMD gene usually means for dystrophin, and why, explained visually for families living with Duchenne or Becker muscular dystrophy.",
+    "A plain-language guide to exon deletions in the DMD gene. Changes in this gene cause Duchenne and Becker muscular dystrophy. See what a deletion usually means for dystrophin, and why.",
 };
 
 export const viewport: Viewport = {

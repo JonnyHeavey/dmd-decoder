@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Limits } from "@/components/limits";
+import { SUPPORT_ORGANISATIONS } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "About, limits and sources",
@@ -30,16 +31,6 @@ const SOURCES = [
     note: "how often the rule holds, and its exceptions",
     href: "https://doi.org/10.1002/mus.20586",
   },
-] as const;
-
-const SUPPORT = [
-  { label: "Muscular Dystrophy UK", href: "https://www.musculardystrophyuk.org/" },
-  { label: "Duchenne UK", href: "https://www.duchenneuk.org/" },
-  {
-    label: "Parent Project Muscular Dystrophy",
-    href: "https://www.parentprojectmd.org/",
-  },
-  { label: "World Duchenne Organization", href: "https://www.worldduchenne.org/" },
 ] as const;
 
 const linkClass =
@@ -120,7 +111,7 @@ export default function About() {
 
       <Section id="support" title="Support and information">
         <ul className="space-y-2.5 text-[15px]">
-          {SUPPORT.map(({ label, href }) => (
+          {SUPPORT_ORGANISATIONS.map(({ label, href }) => (
             <li key={href}>
               <a href={href} target="_blank" rel="noreferrer" className={linkClass}>
                 {label}

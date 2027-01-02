@@ -1,19 +1,21 @@
 # DMD Decoder
 
-A small web tool that helps families make sense of a Duchenne or Becker muscular dystrophy
-genetic report. Enter the exons a report says are deleted (for example "deletion of exons
-45–50") and it shows:
+A plain-language guide to exon deletions in the DMD gene. Changes in this gene cause Duchenne and
+Becker muscular dystrophy. Enter a deletion (for example exons 45–50) and it shows:
 
-- **What it usually means.** The term a report uses (in-frame or out-of-frame), the
-  consequence in one plain sentence, and a picture of full-length dystrophin next to what the
+- **What it usually means.** The consequence for dystrophin as a plain heading, the term a
+  report uses for it (in-frame or out-of-frame), the condition it is usually associated
+  with and how far to trust that, then a picture of full-length dystrophin next to what the
   deletion is expected to leave.
-- **Why.** First the exons either side of the deletion drawn as puzzle pieces that either
-  fit or leave a gap, then the real DNA letters at the new join, grouped into the
-  three-letter words the cell reads, up to the stop signal if they have fallen out of step.
+- **Why.** The sum first: how many letters the deleted exons hold, and whether they divide
+  into three-letter words with nothing left over. Then the exons either side of the deletion
+  drawn as puzzle pieces that either fit or leave a gap. The real DNA letters at the new
+  join, up to the stop signal if they have fallen out of step, are there on request.
+- **Where to go next.** Who can say what a deletion means for a particular person, and the
+  support organisations by name.
 
-The tool assumes the reader knows the terms on their report. A separate page, **Key terms**,
-explains the gene, exons, how a gene is read, in-frame and out-of-frame, and the two
-conditions for anyone who does not.
+Each term is explained where it is first used. A separate page, **Key terms**, explains the
+gene, exons, how a gene is read, in-frame and out-of-frame, and the two conditions in full.
 
 It is an educational aid, not a diagnostic tool. It applies the reading-frame rule, which
 describes what usually happens, and says so throughout.

@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { useDeletionParam } from "@/hooks/use-deletion-param";
@@ -10,7 +11,8 @@ import { analyseDeletion, type DeletionAnalysis } from "@/lib/dmd/analysis";
 import { EXON_COUNT } from "@/lib/dmd/gene";
 import { interpret } from "@/lib/dmd/interpretation";
 import { describeDeletion, formatDeletion } from "@/lib/dmd/parse";
-import { formatNumber } from "@/lib/utils";
+import { SUPPORT_ORGANISATIONS } from "@/lib/support";
+import { cn, formatNumber } from "@/lib/utils";
 import { DeletionForm } from "./deletion-form";
 import { GeneMap } from "./gene-map";
 import { ReadingFrameView } from "./reading-frame-view";
@@ -25,6 +27,9 @@ const JunctionView = dynamic(
 
 const INPUT_ID = "deletion-input";
 
+const linkClass =
+  "rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground";
+
 /** From the end of a long result, go back to the input ready to type. */
 function returnToInput() {
   const input = document.getElementById(INPUT_ID);
@@ -36,8 +41,8 @@ function returnToInput() {
 
 /**
  * The page reads top to bottom as: choose a deletion, see what it means, then
- * see why. Each idea is introduced once, where it is first needed, so the
- * result itself relies on nothing beyond "dystrophin".
+ * see why, then where to go next. Each idea is introduced where it is first
+ * needed, and the deeper detail is there for anyone who asks for it.
  */
 export function Decoder() {
   const [deletion, setDeletion] = useDeletionParam();
@@ -50,18 +55,7 @@ export function Decoder() {
         aria-labelledby="input-title"
         className="scroll-mt-20 border-border-strong shadow-[0_1px_2px_oklch(0.2_0.02_255/0.06),0_16px_40px_-16px_oklch(0.2_0.02_255/0.18)] dark:shadow-none"
       >
-        <PanelHeader
-          titleId="input-title"
-          title="Which exons are deleted?"
-          action={
-            <Link
-              href="/about#limits"
-              className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-border-strong hover:text-foreground"
-            >
-              Whole-exon deletions only
-            </Link>
-          }
-        />
+        <PanelHeader titleId="input-title" title="Which exons are deleted?" />
         <PanelBody className="space-y-6">
           <DeletionForm deletion={deletion} onChange={setDeletion} />
           <div className="border-t border-border pt-5">
@@ -71,6 +65,13 @@ export function Decoder() {
             </p>
             <GeneMap deletion={deletion} onSelect={setDeletion} />
           </div>
+          <p className="border-t border-border pt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
+            Whole-exon deletions only. Duplications and changes within an exon are not
+            covered.{" "}
+            <Link href="/about#limits" className={linkClass}>
+              What this does not cover
+            </Link>
+          </p>
         </PanelBody>
       </Panel>
 
@@ -83,14 +84,17 @@ export function Decoder() {
 
 function Results({ analysis }: { analysis: DeletionAnalysis }) {
   const interpretation = interpret(analysis);
-  const { upstream, downstream, removedNucleotides, remainder } = analysis;
-  // Names the result it explains, so the heading makes sense on its own.
+  const { upstream, downstream, removedNucleotides, remainder, deletion } = analysis;
+  const [showLetters, setShowLetters] = useState(false);
+  const single = deletion.start === deletion.end;
+  const what = describeDeletion(deletion);
+  // States the reason itself, so the heading makes sense on its own.
   const whyHeading =
     analysis.outcome === "out-of-frame"
-      ? "Why this is an out-of-frame deletion"
+      ? "Why: the missing letters do not divide into threes"
       : analysis.protein?.kind === "truncated"
-        ? "Why this in-frame deletion creates a stop signal"
-        : "Why this is an in-frame deletion";
+        ? "Why: the letters divide into threes, but the join spells a stop signal"
+        : "Why: the missing letters divide exactly into threes";
 
   return (
     <div className="space-y-5" aria-live="polite">
@@ -102,69 +106,107 @@ function Results({ analysis }: { analysis: DeletionAnalysis }) {
             <h2 id="why-title" className="text-xl font-semibold tracking-tight">
               {whyHeading}
             </h2>
-            <div className="mt-3 rounded-lg border border-border bg-surface px-4 py-3.5">
-              <p className="font-mono text-[15px] font-medium tabular-nums">
-                {formatNumber(removedNucleotides)} letters removed ={" "}
-                {formatNumber(Math.floor(removedNucleotides / 3))} words{" "}
-                {remainder === 0 ? (
-                  <span className="whitespace-nowrap text-muted-foreground">
-                    + nothing left over
-                  </span>
-                ) : (
-                  <span className="inline-block rounded-[4px] bg-foreground px-1.5 py-0.5 whitespace-nowrap text-background">
-                    + {remainder} left over
-                  </span>
-                )}
-              </p>
-              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
-                {interpretation.why}
-              </p>
-            </div>
+            <p className="mt-3 max-w-2xl leading-relaxed text-pretty">
+              The cell reads the gene’s letters three at a time, like three-letter words.
+            </p>
+            <p className="mt-3 rounded-lg border border-border bg-surface px-4 py-3.5 font-mono text-[15px] leading-relaxed font-medium tabular-nums">
+              {what.charAt(0).toUpperCase()}
+              {what.slice(1)} {single ? "holds" : "hold"}{" "}
+              {formatNumber(removedNucleotides)} letters
+              <br />= {formatNumber(Math.floor(removedNucleotides / 3))} words, with{" "}
+              {remainder === 0 ? (
+                <span className="whitespace-nowrap">nothing left over</span>
+              ) : (
+                <span className="inline-block rounded-[4px] bg-foreground px-1.5 py-0.5 whitespace-nowrap text-background">
+                  {remainder} {remainder === 1 ? "letter" : "letters"} left over
+                </span>
+              )}
+            </p>
+            <p className="mt-3 max-w-2xl leading-relaxed text-pretty">
+              {interpretation.why}
+            </p>
           </div>
 
           <Panel>
             <PanelHeader
-              eyebrow="The pieces"
-              title="Which exons now have to join?"
-              description={`Without ${describeDeletion(analysis.deletion)}, exon ${upstream.number} joins directly to exon ${downstream.number}.`}
+              title="How the exons fit together"
+              description={
+                <>
+                  An exon does not always end on a complete word. Its edge shows where it
+                  stops, and the next exon is shaped to finish the word, so in the normal
+                  gene every neighbour fits.
+                  <span className="mt-2 block">
+                    Without {what}, exon {upstream.number} has to join exon{" "}
+                    {downstream.number}. They were never neighbours.
+                  </span>
+                </>
+              }
             />
             <PanelBody>
               <JunctionView analysis={analysis} />
             </PanelBody>
           </Panel>
 
-          <Panel>
-            <PanelHeader
-              eyebrow="The letters"
-              title="How the letters are read at the join"
-              description="The DNA letters either side of the join, in the three-letter words the cell reads."
-            />
-            <PanelBody>
-              <ReadingFrameView analysis={analysis} />
-            </PanelBody>
-          </Panel>
+          <div>
+            <button
+              type="button"
+              aria-expanded={showLetters}
+              onClick={() => setShowLetters((shown) => !shown)}
+              className="inline-flex items-center gap-1.5 rounded-sm px-1 text-[15px] font-medium text-muted-foreground hover:text-foreground sm:px-2"
+            >
+              <ChevronRight
+                className={cn("size-4 transition-transform", showLetters && "rotate-90")}
+              />
+              See the actual letters at the join
+            </button>
+            {showLetters ? (
+              <Panel className="mt-3">
+                <PanelHeader
+                  title="How the letters are read at the join"
+                  description="The DNA letters either side of the join, in the three-letter words the cell reads."
+                />
+                <PanelBody>
+                  <ReadingFrameView analysis={analysis} />
+                </PanelBody>
+              </Panel>
+            ) : null}
+          </div>
         </section>
       ) : null}
 
-      <div className="px-1 pt-4 sm:px-2">
-        <Button onClick={returnToInput}>
+      <section aria-labelledby="next-title" className="px-1 pt-6 sm:px-2">
+        <h2 id="next-title" className="text-xl font-semibold tracking-tight">
+          Where to go from here
+        </h2>
+        <ul className="mt-3 max-w-2xl list-disc space-y-2 pl-5 leading-relaxed text-pretty marker:text-subtle-foreground">
+          <li>
+            A neuromuscular team or genetic counsellor can say what a deletion means for a
+            particular person.
+          </li>
+          <li>
+            For information and support:{" "}
+            {SUPPORT_ORGANISATIONS.map(({ label, href }, index) => (
+              <span key={href}>
+                {index > 0 ? ", " : null}
+                <a href={href} target="_blank" rel="noreferrer" className={linkClass}>
+                  {label}
+                </a>
+              </span>
+            ))}
+            .
+          </li>
+          <li>
+            New to the terms used here?{" "}
+            <Link href="/key-terms" className={linkClass}>
+              Key terms
+            </Link>
+          </li>
+        </ul>
+        <Button className="mt-5" onClick={returnToInput}>
           <ArrowUp />
           Try another deletion
         </Button>
-      </div>
-
-      <p className="max-w-2xl px-1 pt-2 text-[15px] leading-relaxed text-pretty text-muted-foreground sm:px-2">
-        Your neuromuscular team or a genetic counsellor can tell you what this means for
-        you or your child. For information and support from people who know these
-        conditions, see the{" "}
-        <Link
-          href="/about#support"
-          className="rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
-        >
-          support organisations
-        </Link>
-        .
-      </p>
+      </section>
     </div>
   );
 }

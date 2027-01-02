@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type DeletionRange, InvalidDeletionError } from "@/lib/dmd/analysis";
 import { EXON_COUNT } from "@/lib/dmd/gene";
@@ -17,9 +17,6 @@ const EXAMPLES: readonly DeletionRange[] = [
   { start: 45, end: 55 },
   { start: 3, end: 7 },
 ];
-
-/** How long to wait after a keystroke before treating the input as finished. */
-const TYPING_PAUSE_MS = 450;
 
 interface DeletionFormProps {
   deletion: DeletionRange | null;
@@ -55,7 +52,6 @@ export function DeletionForm({ deletion, onChange }: DeletionFormProps) {
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => toDraft(deletion));
   const [error, setError] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // When the deletion changes from outside (map, example, shared link), show it.
   const [seen, setSeen] = useState(deletion);
@@ -78,51 +74,53 @@ export function DeletionForm({ deletion, onChange }: DeletionFormProps) {
     }
   }
 
-  function edit(next: Draft) {
-    setDraft(next);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => commit(next), TYPING_PAUSE_MS);
-  }
-
+  // Typing only fills in the boxes. Nothing is shown until it is asked for,
+  // so a half-typed number never produces a result for the wrong deletion.
   function commitNow(next: Draft) {
-    if (timer.current) clearTimeout(timer.current);
     setDraft(next);
     commit(next);
   }
 
   const activeKey = formatKey(deletion);
+  // Nothing to do when the boxes already say what is on screen: either both
+  // are empty, or they hold the deletion whose result is showing.
+  const upToDate =
+    error === null &&
+    draft.first.trim() === (deletion ? String(deletion.start) : "") &&
+    (draft.last.trim() || draft.first.trim()) === (deletion ? String(deletion.end) : "");
 
   return (
     <form
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        commitNow(draft);
+        commit(draft);
       }}
     >
       <div className="flex flex-wrap items-end gap-3">
         <ExonField
           id={`${id}-first`}
-          label="First deleted exon"
+          label="From exon"
           value={draft.first}
           invalid={error !== null}
           describedBy={error ? `${id}-error` : undefined}
-          onChange={(first) => edit({ ...draft, first })}
-          onEnter={() => commitNow(draft)}
+          onChange={(first) => setDraft({ ...draft, first })}
         />
         <span className="pb-2.5 text-sm text-subtle-foreground" aria-hidden="true">
           to
         </span>
         <ExonField
           id={`${id}-last`}
-          label="Last deleted exon"
+          label="To exon"
           value={draft.last}
           placeholder={draft.first || undefined}
           invalid={error !== null}
           describedBy={error ? `${id}-error` : undefined}
-          onChange={(last) => edit({ ...draft, last })}
-          onEnter={() => commitNow(draft)}
+          onChange={(last) => setDraft({ ...draft, last })}
         />
+        <Button type="submit" variant="primary" className="mb-1 h-9" disabled={upToDate}>
+          Decode
+        </Button>
         {deletion || draft.first || draft.last ? (
           <Button
             variant="ghost"
@@ -136,7 +134,8 @@ export function DeletionForm({ deletion, onChange }: DeletionFormProps) {
       </div>
 
       <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
-        For a single exon, fill in just the first box.
+        Only one exon deleted? Fill in the first box only. Exons are numbered 1 to{" "}
+        {EXON_COUNT}, as on a genetic report.
       </p>
 
       <p
@@ -185,8 +184,6 @@ interface ExonFieldProps {
   invalid: boolean;
   describedBy?: string;
   onChange: (value: string) => void;
-  /** Enter finishes typing straight away instead of waiting for the pause. */
-  onEnter: () => void;
 }
 
 function ExonField({
@@ -197,7 +194,6 @@ function ExonField({
   invalid,
   describedBy,
   onChange,
-  onEnter,
 }: ExonFieldProps) {
   return (
     <div>
@@ -217,9 +213,6 @@ function ExonField({
         aria-invalid={invalid}
         aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") onEnter();
-        }}
         className={cn(
           "h-11 w-28 rounded-lg border border-border-strong bg-surface px-3 font-mono text-lg tabular-nums",
           "placeholder:text-subtle-foreground/70 placeholder:text-base",

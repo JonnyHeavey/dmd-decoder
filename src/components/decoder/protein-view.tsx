@@ -62,11 +62,6 @@ export function ProteinView({ analysis, description }: ProteinViewProps) {
 
   return (
     <div>
-      <div className="mb-2 flex justify-between text-xs text-muted-foreground">
-        <span>← holds the muscle’s inner scaffolding</span>
-        <span className="text-right">anchors to the cell membrane →</span>
-      </div>
-
       <div className="space-y-5">
         <Bar
           label="Full-length dystrophin"
@@ -89,18 +84,24 @@ export function ProteinView({ analysis, description }: ProteinViewProps) {
 
         {protein.kind === "shortened" ? (
           <ShortenedBar protein={protein} />
+        ) : analysis.outcome === "out-of-frame" ? (
+          <LittleOrNoneBar protein={protein} />
         ) : (
           <TruncatedBar protein={protein} />
         )}
       </div>
 
-      <details className="group mt-4">
+      <details className="group/more mt-4">
         <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
+          <ChevronRight className="size-3.5 transition-transform group-open/more:rotate-90" />
           More about the protein
         </summary>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
           {description.summary}
+        </p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
+          The bars are drawn from the end that holds the muscle’s inner scaffolding, on
+          the left, to the end that anchors to the cell membrane, on the right.
         </p>
         <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {PROTEIN_REGIONS.map((region) => (
@@ -153,7 +154,48 @@ function ShortenedBar({
  * and outlined, never as a solid bar that could be read as "58% of the
  * protein is made".
  */
-function TruncatedBar({
+function EarlyStopBar({
+  protein,
+}: {
+  protein: Extract<ProteinEffect, { kind: "truncated" }>;
+}) {
+  return (
+    <>
+      <div
+        className="relative flex h-full shrink-0 overflow-hidden rounded-l-md"
+        style={{ width: percent(protein.normalResidues) }}
+      >
+        <div className="flex h-full w-full opacity-25">
+          <Segments from={1} to={protein.normalResidues} />
+        </div>
+        <div className="absolute inset-0 rounded-l-md border border-r-0 border-dashed border-foreground/50" />
+      </div>
+      {protein.alteredResidues > 0 ? (
+        <div
+          className="hatch h-full shrink-0 border-y border-dashed border-foreground/50 opacity-60"
+          style={{ width: percent(protein.alteredResidues), minWidth: 4 }}
+          title={plural(protein.alteredResidues, "misread amino acid")}
+        />
+      ) : null}
+      <div className="w-1 shrink-0 rounded-r-sm bg-foreground" title="Stop signal" />
+      <div className="ml-1 flex h-full min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-border-strong">
+        <span className="truncate px-2 text-[11px] text-subtle-foreground">
+          never coded for
+        </span>
+      </div>
+    </>
+  );
+}
+
+const EARLY_STOP_NOTE =
+  "The faded section is what the instructions still spell out, up to the stop signal. It is drawn faded because cells usually destroy instructions that stop early, rather than making a shorter protein from them.";
+
+/**
+ * The out-of-frame picture says the same thing as the words beside it: an
+ * empty outline, not a partly filled bar. Where the instructions stop is one
+ * step away for anyone who asks why.
+ */
+function LittleOrNoneBar({
   protein,
 }: {
   protein: Extract<ProteinEffect, { kind: "truncated" }>;
@@ -161,33 +203,44 @@ function TruncatedBar({
   return (
     <div>
       <Bar label="Expected with this deletion" detail="usually little or no dystrophin">
-        <div
-          className="relative flex h-full shrink-0 overflow-hidden rounded-l-md"
-          style={{ width: percent(protein.normalResidues) }}
-        >
-          <div className="flex h-full w-full opacity-25">
-            <Segments from={1} to={protein.normalResidues} />
-          </div>
-          <div className="absolute inset-0 rounded-l-md border border-r-0 border-dashed border-foreground/50" />
-        </div>
-        {protein.alteredResidues > 0 ? (
-          <div
-            className="hatch h-full shrink-0 border-y border-dashed border-foreground/50 opacity-60"
-            style={{ width: percent(protein.alteredResidues), minWidth: 4 }}
-            title={plural(protein.alteredResidues, "misread amino acid")}
-          />
-        ) : null}
-        <div className="w-1 shrink-0 rounded-r-sm bg-foreground" title="Stop signal" />
-        <div className="ml-1 flex h-full min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-border-strong">
-          <span className="truncate px-2 text-[11px] text-subtle-foreground">
-            never coded for
-          </span>
+        <div className="flex h-full w-full items-center rounded-md border border-dashed border-border-strong px-3">
+          <span className="text-[13px] text-muted-foreground">Little or none</span>
         </div>
       </Bar>
+      <details className="group/stop mt-3">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-3.5 transition-transform group-open/stop:rotate-90" />
+          Why is it not just a shorter protein?
+        </summary>
+        <div className="mt-3">
+          <p className="mb-1.5 text-[13px] font-medium">
+            What the instructions still spell out
+          </p>
+          <div className="flex h-7 w-full items-stretch">
+            <EarlyStopBar protein={protein} />
+          </div>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
+            {EARLY_STOP_NOTE}
+          </p>
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/** An in-frame deletion whose join spells a stop: the rule makes no claim here. */
+function TruncatedBar({
+  protein,
+}: {
+  protein: Extract<ProteinEffect, { kind: "truncated" }>;
+}) {
+  return (
+    <div>
+      <Bar label="Expected with this deletion" detail="needs a specialist’s assessment">
+        <EarlyStopBar protein={protein} />
+      </Bar>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        The faded section is what the instructions still spell out, up to the stop signal.
-        It is drawn faded because cells usually destroy instructions that stop early,
-        rather than making a shorter protein from them.
+        {EARLY_STOP_NOTE}
       </p>
     </div>
   );
